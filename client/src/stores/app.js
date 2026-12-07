@@ -33,7 +33,7 @@ export const useAppStore = defineStore('app', {
     todaySchedule: null,
     month: [],
     records: [],
-    theme: ['light', 'glass', 'bento'].includes(localStorage.getItem('ptl.theme'))
+    theme: ['light', 'bento'].includes(localStorage.getItem('ptl.theme'))
       ? localStorage.getItem('ptl.theme')
       : 'light',
   }),
@@ -44,13 +44,9 @@ export const useAppStore = defineStore('app', {
 
   actions: {
     setTheme(theme) {
-      this.theme = ['light', 'glass', 'bento'].includes(theme) ? theme : 'light';
+      this.theme = ['light', 'bento'].includes(theme) ? theme : 'light';
       document.documentElement.dataset.theme = this.theme;
       localStorage.setItem('ptl.theme', this.theme);
-    },
-
-    toggleTheme() {
-      this.setTheme(this.theme === 'glass' ? 'light' : 'glass');
     },
 
     async bootstrap() {

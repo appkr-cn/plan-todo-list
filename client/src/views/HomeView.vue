@@ -14,12 +14,11 @@ const themeOpen = ref(false);
 
 const themes = [
   { key: 'light', label: '浅色' },
-  { key: 'glass', label: '玻璃拟态' },
   { key: 'bento', label: '便当格' },
 ];
 
 const themeIcon = computed(
-  () => ({ light: 'sparkles', glass: 'sun', bento: 'grid' })[store.theme] || 'sparkles'
+  () => ({ light: 'sparkles', bento: 'grid' })[store.theme] || 'sparkles'
 );
 
 function pickTheme(key) {
@@ -176,12 +175,6 @@ function onCreated() {
   transform: scale(0.94);
 }
 
-:root[data-theme='glass'] .theme-toggle {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-}
-
 .theme-list {
   display: flex;
   flex-direction: column;
@@ -216,11 +209,6 @@ function onCreated() {
 .swatch-light {
   background: #fafafa;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-}
-
-.swatch-glass {
-  background: #0b1026;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26), inset 12px -10px 14px -6px #7c5cff;
 }
 
 .swatch-bento {

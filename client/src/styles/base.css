@@ -23,16 +23,6 @@ body {
   transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 
-/* 玻璃模式：深色底 + 两枚大范围模糊彩色光斑 */
-:root[data-theme='glass'] body {
-  background:
-    radial-gradient(52% 40% at 8% 4%, rgba(124, 92, 255, 0.62), transparent 68%),
-    radial-gradient(48% 36% at 96% 20%, rgba(34, 211, 238, 0.44), transparent 70%),
-    radial-gradient(70% 46% at 46% 106%, rgba(84, 72, 210, 0.40), transparent 72%),
-    #0b1026;
-  background-attachment: fixed;
-}
-
 button,
 input,
 textarea,
@@ -173,114 +163,9 @@ li {
 }
 
 @media (min-width: 640px) {
-  :root:not([data-theme='glass']) body {
+  body {
     background: #f2f2f3;
   }
-}
-
-/* 玻璃模式：按钮与表面的通透处理 */
-:root[data-theme='glass'] .btn-primary {
-  background: #ffffff;
-  color: #0b1026;
-}
-
-:root[data-theme='glass'] .btn-ghost {
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-}
-
-:root[data-theme='glass'] .item-card,
-:root[data-theme='glass'] .status-bar,
-:root[data-theme='glass'] .chip,
-:root[data-theme='glass'] .group,
-:root[data-theme='glass'] .month,
-:root[data-theme='glass'] .sheet,
-:root[data-theme='glass'] .tabbar {
-  backdrop-filter: blur(26px) saturate(150%);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
-}
-
-/* 玻璃厚度：内描边 + 顶部高光 + 落影 */
-:root[data-theme='glass'] .item-card,
-:root[data-theme='glass'] .chip,
-:root[data-theme='glass'] .cell,
-:root[data-theme='glass'] .note,
-:root[data-theme='glass'] .create-bar,
-:root[data-theme='glass'] .btn-primary {
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 12px 30px -22px rgba(0, 0, 0, 0.72);
-}
-
-:root[data-theme='glass'] .group {
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
-}
-
-/* 玻璃面本身的上下明暗：上面吃光、下面沉淀 */
-:root[data-theme='glass'] .item-card,
-:root[data-theme='glass'] .chip,
-:root[data-theme='glass'] .cell,
-:root[data-theme='glass'] .note,
-:root[data-theme='glass'] .create-bar,
-:root[data-theme='glass'] .btn-primary {
-  background-image: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.04) 46%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
-:root[data-theme='glass'] .chip.active {
-  box-shadow:
-    inset 0 0 0 1px rgba(191, 174, 255, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    0 10px 26px -20px rgba(124, 92, 255, 0.9);
-}
-
-:root[data-theme='glass'] .tabbar {
-  background: rgba(11, 16, 38, 0.62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-:root[data-theme='glass'] .sheet {
-  box-shadow:
-    0 24px 80px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-/* 按下像水滴：快速收缩，缓慢弹回 */
-:root[data-theme='glass'] .btn,
-:root[data-theme='glass'] .chip,
-:root[data-theme='glass'] .cell,
-:root[data-theme='glass'] .item-card,
-:root[data-theme='glass'] .theme-toggle {
-  transition:
-    transform 0.42s cubic-bezier(0.32, 1.5, 0.5, 1),
-    background-color 0.2s var(--ease),
-    color 0.2s var(--ease),
-    box-shadow 0.2s var(--ease);
-}
-
-:root[data-theme='glass'] .btn:active,
-:root[data-theme='glass'] .chip:active,
-:root[data-theme='glass'] .cell:active,
-:root[data-theme='glass'] .item-card:active,
-:root[data-theme='glass'] .theme-toggle:active {
-  transform: scale(0.945);
-  transition:
-    transform 0.1s cubic-bezier(0.4, 0, 0.6, 1),
-    background-color 0.2s var(--ease),
-    color 0.2s var(--ease),
-    box-shadow 0.2s var(--ease);
-}
-
-:root[data-theme='glass'] .mask {
-  background: rgba(4, 6, 18, 0.58);
 }
 
 /* 便当格：无描边，只留极淡投影，格子更像实体卡片 */

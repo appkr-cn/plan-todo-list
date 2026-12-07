@@ -5,10 +5,12 @@ import router from './router';
 import './styles/tokens.css';
 import './styles/base.css';
 
-// 挂载前先套用主题，避免首帧闪白
+// 挂载前先套用主题，避免首帧闪白；旧版本存下的 glass 直接回落浅色
 const savedTheme = localStorage.getItem('ptl.theme');
-if (savedTheme === 'glass' || savedTheme === 'bento') {
-  document.documentElement.dataset.theme = savedTheme;
+if (savedTheme === 'bento') {
+  document.documentElement.dataset.theme = 'bento';
+} else if (savedTheme === 'glass') {
+  localStorage.setItem('ptl.theme', 'light');
 }
 
 createApp(App).use(createPinia()).use(router).mount('#app');
