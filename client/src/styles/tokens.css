@@ -82,3 +82,37 @@
   --shadow-sheet: 0 24px 80px rgba(0, 0, 0, 0.55);
   --glass-edge: rgba(255, 255, 255, 0.18);
 }
+
+/* 便当格：浅灰底 + 纯白格子 + 强调蓝 + 大圆角 */
+:root[data-theme='bento'] {
+  --bg-page: #f4f4f5;
+  --bg-card: #ffffff;
+  --bg-soft: #f2f2f4;
+  --bg-sink: #ebecef;
+  --line: #f0f0f2;
+  --line-strong: #e2e3e7;
+
+  --text: #111827;
+  --text-2: #5a6270;
+  --text-3: #9aa1ad;
+
+  --accent: #2563eb;
+  --accent-soft: #e8effd;
+  --accent-ink: #1d4ed8;
+
+  --state-empty: #f2f2f4;
+  --state-todo: #ffffff;
+  --state-partial: #dfe3ea;
+  --state-done: #2563eb;
+
+  --r-sm: 16px;
+  --r-md: 20px;
+  --r-lg: 26px;
+  --r-xl: 28px;
+
+  --bg-sheet: #ffffff;
+  --tab-bg: rgba(255, 255, 255, 0.92);
+  --danger: #d92d20;
+  --shadow-sheet: 0 24px 80px rgba(17, 24, 39, 0.16);
+  --glass-edge: transparent;
+}

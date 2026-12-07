@@ -6,8 +6,9 @@ import './styles/tokens.css';
 import './styles/base.css';
 
 // 挂载前先套用主题，避免首帧闪白
-if (localStorage.getItem('ptl.theme') === 'glass') {
-  document.documentElement.dataset.theme = 'glass';
+const savedTheme = localStorage.getItem('ptl.theme');
+if (savedTheme === 'glass' || savedTheme === 'bento') {
+  document.documentElement.dataset.theme = savedTheme;
 }
 
 createApp(App).use(createPinia()).use(router).mount('#app');

@@ -3,12 +3,29 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app';
 import Icon from '../components/Icon.vue';
+import SheetModal from '../components/SheetModal.vue';
 import CreateScheduleSheet from '../components/CreateScheduleSheet.vue';
 import { dateLabel, parseDate } from '../utils/date';
 
 const store = useAppStore();
 const router = useRouter();
 const creating = ref(false);
+const themeOpen = ref(false);
+
+const themes = [
+  { key: 'light', label: '浅色' },
+  { key: 'glass', label: '玻璃拟态' },
+  { key: 'bento', label: '便当格' },
+];
+
+const themeIcon = computed(
+  () => ({ light: 'sparkles', glass: 'sun', bento: 'grid' })[store.theme] || 'sparkles'
+);
+
+function pickTheme(key) {
+  store.setTheme(key);
+  themeOpen.value = false;
+}
 
 const todayLabel = computed(() => (store.today ? dateLabel(store.today) : ''));
 const allDone = computed(() => store.todaySchedule?.status === 'done');
@@ -64,10 +81,10 @@ function onCreated() {
         <button
           class="theme-toggle"
           type="button"
-          :aria-label="store.theme === 'glass' ? '切换到浅色模式' : '切换到玻璃模式'"
-          @click="store.toggleTheme()"
+          aria-label="切换色彩模式"
+          @click="themeOpen = true"
         >
-          <Icon :name="store.theme === 'glass' ? 'sun' : 'sparkles'" :size="16" />
+          <Icon :name="themeIcon" :size="16" />
         </button>
       </header>
 
@@ -110,6 +127,23 @@ function onCreated() {
     </template>
 
     <CreateScheduleSheet v-model="creating" @created="onCreated" />
+
+    <SheetModal v-model="themeOpen" title="色彩模式" @request-close="themeOpen = false">
+      <div class="theme-list">
+        <button
+          v-for="t in themes"
+          :key="t.key"
+          class="theme-row"
+          :class="{ active: store.theme === t.key }"
+          type="button"
+          @click="pickTheme(t.key)"
+        >
+          <span class="swatch" :class="`swatch-${t.key}`" />
+          <span class="theme-name">{{ t.label }}</span>
+          <Icon v-if="store.theme === t.key" name="check" :size="16" />
+        </button>
+      </div>
+    </SheetModal>
   </div>
 </template>
 
@@ -146,6 +180,58 @@ function onCreated() {
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--sp-4);
+}
+
+.theme-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 56px;
+  padding: 0 var(--sp-1);
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.theme-row:last-child {
+  border-bottom: 0;
+}
+
+.theme-row.active .theme-name {
+  font-weight: 600;
+}
+
+.swatch {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.swatch-light {
+  background: #fafafa;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.swatch-glass {
+  background: #0b1026;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26), inset 12px -10px 14px -6px #7c5cff;
+}
+
+.swatch-bento {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px #2563eb;
+}
+
+.theme-name {
+  flex: 1;
+  text-align: left;
+  font-size: 15px;
 }
 
 .home-title {
