@@ -68,6 +68,13 @@ async function submit() {
   }
 }
 
+function askDelete() {
+  const target = store.items.find((i) => i.id === form.id);
+  if (!target) return;
+  formOpen.value = false;
+  deleteTarget.value = target;
+}
+
 async function remove() {
   if (!deleteTarget.value || busy.value) return;
   busy.value = true;
@@ -95,8 +102,8 @@ async function remove() {
           <span class="item-label">{{ item.label }}</span>
           <span class="item-key" :title="item.key">{{ item.key }}</span>
         </button>
-        <button class="item-del" type="button" aria-label="删除" @click.stop="deleteTarget = item">
-          <Icon name="close" :size="12" />
+        <button class="item-edit" type="button" aria-label="编辑" @click.stop="openEdit(item)">
+          <Icon name="edit" :size="13" />
         </button>
       </li>
     </ul>
@@ -128,6 +135,7 @@ async function remove() {
         <button class="btn btn-primary btn-block" type="button" :disabled="busy" @click="submit">
           保存
         </button>
+        <button v-if="form.id" class="link-danger" type="button" @click="askDelete">删除项目</button>
       </template>
     </SheetModal>
 
@@ -201,34 +209,38 @@ async function remove() {
   text-align: center;
 }
 
-.item-del {
+.item-edit {
   position: absolute;
   top: 2px;
   right: 2px;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   color: var(--text-3);
-  opacity: 0;
+  opacity: 0.42;
   transition: opacity 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
 
-.item-del:hover {
+.item-edit:hover {
   background: var(--bg-card);
-  color: #a13a34;
+  color: var(--text);
 }
 
-.item-card:hover .item-del,
-.item-del:focus-visible {
+.item-card:hover .item-edit,
+.item-edit:focus-visible {
   opacity: 1;
 }
 
-@media (hover: none) {
-  .item-del {
-    opacity: 0.5;
-  }
+.link-danger {
+  display: block;
+  width: 100%;
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) 0;
+  font-size: 13px;
+  color: #a13a34;
+  text-align: center;
 }
 
 .fields {

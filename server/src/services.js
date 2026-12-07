@@ -103,9 +103,12 @@ export function savePeriods(input) {
   return { periods: getPeriods(), group: currentGroup() };
 }
 
-/** 自动编号：item_01、item_02…，删除项目不回收序号，保证统计口径稳定 */
+/** 自动编号：item_01、item_02…，以库内最大数字为基准顺延，删除后不回收旧号 */
 function nextItemKey() {
-  let seq = Number(getMeta('item_seq', '0')) || 0;
+  const row = db
+    .prepare("SELECT COALESCE(MAX(CAST(SUBSTR(item_key, 6) AS INTEGER)), 0) AS m FROM items WHERE item_key GLOB 'item_[0-9]*'")
+    .get();
+  let seq = Number(row?.m) || 0;
   for (let i = 0; i < 1000; i += 1) {
     seq += 1;
     const key = `item_${String(seq).padStart(2, '0')}`;
