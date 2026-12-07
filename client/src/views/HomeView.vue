@@ -11,6 +11,7 @@ const router = useRouter();
 const creating = ref(false);
 
 const todayLabel = computed(() => (store.today ? dateLabel(store.today) : ''));
+const allDone = computed(() => store.todaySchedule?.status === 'done');
 
 const blocks = computed(() => {
   const map = {};
@@ -73,8 +74,8 @@ function onCreated() {
             {{ b.name }}
           </span>
         </span>
-        <span class="status-go">
-          <Icon name="arrowRight" :size="16" />
+        <span class="status-go" :class="{ 'is-done': allDone }">
+          <Icon name="play" :size="15" filled />
         </span>
       </button>
 
@@ -198,9 +199,21 @@ function onCreated() {
   display: grid;
   place-items: center;
   flex: none;
-  width: 24px;
-  height: 24px;
-  color: var(--text-3);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--bg-sink);
+  color: var(--text);
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.status-bar:active .status-go {
+  background: var(--bg-sink);
+}
+
+.status-go.is-done {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 /* 月视图 */

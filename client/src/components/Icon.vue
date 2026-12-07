@@ -4,6 +4,7 @@ import { computed } from 'vue';
 const props = defineProps({
   name: { type: String, required: true },
   size: { type: Number, default: 18 },
+  filled: { type: Boolean, default: false },
 });
 
 const paths = {
@@ -24,6 +25,9 @@ const paths = {
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7.5V12l3 2'],
   layers: ['M12 3.5 3.5 8l8.5 4.5L20.5 8z', 'M3.5 12.5 12 17l8.5-4.5'],
   tag: ['M4 5.5h7l8.5 8.5-5 5L6 10.5z', 'M8 9.5h.01'],
+  play: [
+    'M8.8 6.4c0-.92 1.02-1.47 1.78-1.02l8.86 5.6a1.18 1.18 0 0 1 0 2.04l-8.86 5.6c-.76.45-1.78-.1-1.78-1.02z',
+  ],
 };
 
 const dList = computed(() => paths[props.name] || []);
@@ -34,8 +38,8 @@ const dList = computed(() => paths[props.name] || []);
     :width="size"
     :height="size"
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
+    :fill="filled ? 'currentColor' : 'none'"
+    :stroke="filled ? 'none' : 'currentColor'"
     stroke-width="1.5"
     stroke-linecap="round"
     stroke-linejoin="round"
