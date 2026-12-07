@@ -1,0 +1,284 @@
+<script setup>
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useAppStore } from '../stores/app';
+import Icon from '../components/Icon.vue';
+import CreateScheduleSheet from '../components/CreateScheduleSheet.vue';
+import { dateLabel, parseDate } from '../utils/date';
+
+const store = useAppStore();
+const router = useRouter();
+const creating = ref(false);
+
+const todayLabel = computed(() => (store.today ? dateLabel(store.today) : ''));
+
+const blocks = computed(() => {
+  const map = {};
+  (store.todaySchedule?.periods || []).forEach((p) => {
+    map[p.periodKey] = p.status;
+  });
+  return store.periods.map((p) => ({
+    periodKey: p.periodKey,
+    name: p.name,
+    status: map[p.periodKey] || 'empty',
+  }));
+});
+
+const month = computed(() => {
+  if (!store.today) return { title: '', cells: [] };
+  const [year, mon] = store.today.split('-').map(Number);
+  const first = new Date(year, mon - 1, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const days = new Date(year, mon, 0).getDate();
+
+  const cells = [];
+  for (let i = 0; i < lead; i += 1) cells.push({ key: `b${i}`, blank: true });
+
+  for (let d = 1; d <= days; d += 1) {
+    const date = `${year}-${String(mon).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const entry = store.monthMap[date];
+    cells.push({
+      key: date,
+      day: d,
+      status: entry ? entry.status : 'empty',
+      isToday: date === store.today,
+    });
+  }
+
+  return { title: `${mon}月`, cells };
+});
+
+function onCreated() {
+  router.push('/schedule');
+}
+</script>
+
+<template>
+  <div class="page home">
+    <div v-if="!store.ready" class="loading">加载中</div>
+
+    <template v-else>
+      <header class="home-head">
+        <h1 class="home-title">{{ todayLabel }}</h1>
+      </header>
+
+      <button v-if="!store.todaySchedule" class="create-bar" type="button" @click="creating = true">
+        <Icon name="plus" :size="18" />
+        创建日程
+      </button>
+
+      <button v-else class="status-bar" type="button" @click="router.push('/schedule')">
+        <span class="status-cells">
+          <span v-for="b in blocks" :key="b.periodKey" class="cell" :class="`is-${b.status}`">
+            {{ b.name }}
+          </span>
+        </span>
+        <span class="status-go">
+          <Icon name="arrowRight" :size="16" />
+        </span>
+      </button>
+
+      <section class="month">
+        <header class="month-head">
+          <span class="month-title">{{ month.title }}</span>
+        </header>
+
+        <div class="weekdays">
+          <span v-for="w in ['一', '二', '三', '四', '五', '六', '日']" :key="w">{{ w }}</span>
+        </div>
+
+        <div class="days">
+          <div
+            v-for="c in month.cells"
+            :key="c.key"
+            class="day"
+            :class="[c.blank ? 'blank' : '', c.status ? `is-${c.status}` : '', { 'is-today': c.isToday }]"
+          >
+            <template v-if="!c.blank">{{ c.day }}</template>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <CreateScheduleSheet v-model="creating" @created="onCreated" />
+  </div>
+</template>
+
+<style scoped>
+.home-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.home-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* 顶部状态区 */
+.create-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+  height: 56px;
+  border-radius: var(--r-md);
+  background: var(--text);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 0.16s var(--ease), opacity 0.16s var(--ease);
+}
+
+.create-bar:active {
+  transform: scale(0.99);
+  opacity: 0.92;
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-1);
+  border-radius: var(--r-md);
+  transition: opacity 0.16s var(--ease);
+}
+
+.status-bar:active {
+  opacity: 0.7;
+}
+
+.status-cells {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.cell.is-empty {
+  background: var(--state-empty);
+  color: var(--text-3);
+}
+
+.cell.is-todo {
+  background: var(--bg-card);
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.cell.is-partial {
+  background: var(--state-partial);
+  color: var(--text);
+}
+
+.cell.is-done {
+  background: var(--accent);
+  color: #fff;
+}
+
+.status-go {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--text-3);
+}
+
+/* 月视图 */
+.month {
+  margin-top: var(--sp-10);
+}
+
+.month-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--sp-4);
+}
+
+.month-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+
+.weekdays span {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--sp-2) var(--sp-1);
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-xs);
+  font-size: 12px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.day.blank {
+  background: transparent;
+}
+
+.day.is-todo {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-2);
+}
+
+.day.is-partial {
+  background: var(--state-partial);
+  color: var(--text);
+}
+
+.day.is-done {
+  background: var(--accent);
+  color: #fff;
+}
+
+.day.is-today {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.day.is-done.is-today {
+  color: #fff;
+}
+</style>
