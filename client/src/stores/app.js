@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia';
 import { api } from '../api';
 
+const THEMES = ['light', 'bento', 'dark'];
+
 function periodStatus(total, done) {
   if (!total) return 'empty';
   if (done >= total) return 'done';
@@ -33,7 +35,7 @@ export const useAppStore = defineStore('app', {
     todaySchedule: null,
     month: [],
     records: [],
-    theme: ['light', 'bento'].includes(localStorage.getItem('ptl.theme'))
+    theme: THEMES.includes(localStorage.getItem('ptl.theme'))
       ? localStorage.getItem('ptl.theme')
       : 'light',
   }),
@@ -44,7 +46,7 @@ export const useAppStore = defineStore('app', {
 
   actions: {
     setTheme(theme) {
-      this.theme = ['light', 'bento'].includes(theme) ? theme : 'light';
+      this.theme = THEMES.includes(theme) ? theme : 'light';
       document.documentElement.dataset.theme = this.theme;
       localStorage.setItem('ptl.theme', this.theme);
     },

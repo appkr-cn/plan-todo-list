@@ -163,9 +163,21 @@ li {
 }
 
 @media (min-width: 640px) {
-  body {
+  :root:not([data-theme='dark']) body {
     background: #f2f2f3;
   }
+}
+
+/* 暗黑：主按钮与首页新建条反相为浅底深字，避免 --text 变白后白底白字 */
+:root[data-theme='dark'] .btn-primary,
+:root[data-theme='dark'] .create-bar {
+  background: #f4f4f6;
+  color: #0d0d0f;
+}
+
+:root[data-theme='dark'] .btn-ghost {
+  background: var(--bg-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* 便当格：无描边，只留极淡投影，格子更像实体卡片 */

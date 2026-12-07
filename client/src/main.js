@@ -7,8 +7,8 @@ import './styles/base.css';
 
 // 挂载前先套用主题，避免首帧闪白；旧版本存下的 glass 直接回落浅色
 const savedTheme = localStorage.getItem('ptl.theme');
-if (savedTheme === 'bento') {
-  document.documentElement.dataset.theme = 'bento';
+if (savedTheme === 'bento' || savedTheme === 'dark') {
+  document.documentElement.dataset.theme = savedTheme;
 } else if (savedTheme === 'glass') {
   localStorage.setItem('ptl.theme', 'light');
 }
