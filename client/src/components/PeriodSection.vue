@@ -49,7 +49,7 @@ defineEmits(['toggle', 'note']);
 
 <style scoped>
 .pgroup {
-  padding: 12px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -161,9 +161,9 @@ defineEmits(['toggle', 'note']);
 .note {
   display: block;
   width: 100%;
-  min-height: 32px;
-  margin-top: 6px;
-  padding: 5px var(--sp-3);
+  min-height: 42px;
+  margin-top: 8px;
+  padding: 9px var(--sp-3);
   border: 0;
   border-radius: var(--r-sm);
   background: var(--bg-soft);
