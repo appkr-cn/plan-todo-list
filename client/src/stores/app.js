@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { api } from '../api';
 
-const THEMES = ['bento', 'dark'];
+const THEMES = ['bento', 'dark', 'yahai'];
 
 function periodStatus(total, done) {
   if (!total) return 'empty';

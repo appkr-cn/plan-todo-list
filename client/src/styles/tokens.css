@@ -80,3 +80,36 @@
   --danger: #ff6b61;
   --shadow-sheet: 0 24px 80px rgba(0, 0, 0, 0.62);
 }
+
+/* 雅黑：近黑底 + 带细边的深卡 + 绿色点缀，取自深色卡片清单的语言 */
+:root[data-theme='yahai'] {
+  --bg-page: #101012;
+  --bg-card: #1b1b1e;
+  --bg-soft: #242427;
+  --bg-sink: #2c2c30;
+  --line: #26262a;
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  --text: #fafafa;
+  --text-2: #9ea0a6;
+  --text-3: #6e7076;
+
+  --accent: #3dd68c;
+  --accent-soft: rgba(61, 214, 140, 0.16);
+  --accent-ink: #8ff0bf;
+
+  --state-empty: #1d1d20;
+  --state-todo: #1b1b1e;
+  --state-partial: #3a3a3f;
+  --state-done: #3dd68c;
+
+  --r-sm: 14px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 26px;
+
+  --bg-sheet: #1b1b1e;
+  --tab-bg: rgba(16, 16, 18, 0.88);
+  --danger: #ff6b6b;
+  --shadow-sheet: 0 24px 80px rgba(0, 0, 0, 0.62);
+}

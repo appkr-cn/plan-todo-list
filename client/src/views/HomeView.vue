@@ -15,10 +15,11 @@ const themeOpen = ref(false);
 const themes = [
   { key: 'bento', label: '便当格' },
   { key: 'dark', label: '暗黑' },
+  { key: 'yahai', label: '雅黑' },
 ];
 
 const themeIcon = computed(
-  () => ({ bento: 'grid', dark: 'moon' })[store.theme] || 'grid'
+  () => ({ bento: 'grid', dark: 'moon', yahai: 'layers' })[store.theme] || 'grid'
 );
 
 function pickTheme(key) {
@@ -214,6 +215,11 @@ function onCreated() {
 .swatch-dark {
   background: #17171a;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 10px -10px 14px -6px #7c85f0;
+}
+
+.swatch-yahai {
+  background: #1b1b1e;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 12px -10px 14px -6px #3dd68c;
 }
 
 .theme-name {
