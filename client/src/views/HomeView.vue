@@ -13,13 +13,12 @@ const creating = ref(false);
 const themeOpen = ref(false);
 
 const themes = [
-  { key: 'light', label: '浅色' },
   { key: 'bento', label: '便当格' },
   { key: 'dark', label: '暗黑' },
 ];
 
 const themeIcon = computed(
-  () => ({ light: 'sparkles', bento: 'grid', dark: 'moon' })[store.theme] || 'grid'
+  () => ({ bento: 'grid', dark: 'moon' })[store.theme] || 'grid'
 );
 
 function pickTheme(key) {
@@ -205,11 +204,6 @@ function onCreated() {
   width: 26px;
   height: 26px;
   border-radius: 8px;
-}
-
-.swatch-light {
-  background: #fafafa;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
 .swatch-bento {

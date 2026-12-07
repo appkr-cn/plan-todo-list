@@ -168,7 +168,7 @@ li {
   }
 }
 
-/* 便当格与暗黑共用一套形态：卡片化、大圆角、无描边，只有配色不同 */
+/* 便当格是默认形态，暗黑沿用同一套结构，只换配色 */
 :root[data-theme='bento'] .month,
 :root[data-theme='dark'] .month {
   padding: var(--sp-5);
@@ -237,4 +237,3 @@ li {
   background: var(--bg-soft);
   box-shadow: inset 0 0 0 1px var(--line);
 }
-

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { api } from '../api';
 
-const THEMES = ['light', 'bento', 'dark'];
+const THEMES = ['bento', 'dark'];
 
 function periodStatus(total, done) {
   if (!total) return 'empty';
@@ -46,7 +46,7 @@ export const useAppStore = defineStore('app', {
 
   actions: {
     setTheme(theme) {
-      this.theme = THEMES.includes(theme) ? theme : 'light';
+      this.theme = THEMES.includes(theme) ? theme : 'bento';
       document.documentElement.dataset.theme = this.theme;
       localStorage.setItem('ptl.theme', this.theme);
     },
