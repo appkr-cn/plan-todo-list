@@ -147,15 +147,20 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.page {
+  padding-top: var(--sp-4);
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
 .overall {
-  padding: 8px 0 var(--sp-4);
+  padding: 2px 0 10px;
 }
 
 .overall-meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: var(--sp-3);
+  margin-bottom: 6px;
 }
 
 .overall-count {
@@ -165,24 +170,28 @@ onBeforeUnmount(() => {
 }
 
 .overall-count strong {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--text);
 }
 
 .overall-pct {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
 
 .periods {
-  margin-top: 2px;
+  margin-top: 0;
   border-top: 1px solid var(--line);
 }
 
 .finish {
-  margin-top: var(--sp-6);
+  margin-top: var(--sp-4);
+}
+
+.finish .btn {
+  height: 46px;
 }
 
 .archived {

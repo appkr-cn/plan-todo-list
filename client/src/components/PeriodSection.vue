@@ -41,7 +41,7 @@ defineEmits(['toggle', 'note']);
     <textarea
       v-if="!readonly"
       class="note"
-      rows="2"
+      rows="1"
       :value="period.note"
       placeholder="小结"
       @input="$emit('note', period.id, $event.target.value)"
@@ -52,7 +52,7 @@ defineEmits(['toggle', 'note']);
 
 <style scoped>
 .pgroup {
-  padding: 13px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -65,14 +65,14 @@ defineEmits(['toggle', 'note']);
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-2);
+  margin-bottom: 6px;
 }
 
 .pgroup-name {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  font-size: 16px;
+  gap: 6px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -104,15 +104,15 @@ defineEmits(['toggle', 'note']);
 }
 
 .pgroup-list {
-  margin: 5px 0 var(--sp-2);
+  margin: 4px 0 6px;
 }
 
 .check-row {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  min-height: 40px;
-  padding: 3px 0;
+  min-height: 34px;
+  padding: 1px 0;
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
@@ -120,7 +120,7 @@ defineEmits(['toggle', 'note']);
 
 .check-row.is-static {
   cursor: default;
-  min-height: 34px;
+  min-height: 30px;
 }
 
 .check-row.is-locked {
@@ -131,9 +131,9 @@ defineEmits(['toggle', 'note']);
   display: grid;
   place-items: center;
   flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 7px;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
   color: #fff;
   transition: background-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
@@ -145,7 +145,7 @@ defineEmits(['toggle', 'note']);
 }
 
 .check-label {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--text);
   transition: color 0.18s var(--ease);
 }
@@ -159,13 +159,13 @@ defineEmits(['toggle', 'note']);
 .note {
   display: block;
   width: 100%;
-  min-height: 46px;
-  padding: 9px var(--sp-3);
+  min-height: 32px;
+  padding: 5px var(--sp-3);
   border: 0;
   border-radius: var(--r-sm);
   background: var(--bg-soft);
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   resize: none;
   outline: none;
@@ -181,10 +181,10 @@ defineEmits(['toggle', 'note']);
 }
 
 .note-readonly {
-  padding: var(--sp-2) 0 0;
+  padding: 4px 0 0;
   color: var(--text-2);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 13px;
+  line-height: 1.5;
   white-space: pre-wrap;
 }
 </style>
