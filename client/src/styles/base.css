@@ -61,9 +61,10 @@ li {
 }
 
 .page-head {
+  position: relative;
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: center;
   margin-bottom: var(--sp-6);
 }
 
@@ -71,9 +72,13 @@ li {
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  text-align: center;
 }
 
 .page-meta {
+  position: absolute;
+  right: 0;
+  bottom: 0;
   font-size: 13px;
   color: var(--text-3);
 }

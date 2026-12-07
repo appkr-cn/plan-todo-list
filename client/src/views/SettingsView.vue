@@ -104,17 +104,6 @@ async function run(kind) {
 </template>
 
 <style scoped>
-.page-head {
-  position: relative;
-  justify-content: center;
-}
-
-.page-head .page-meta {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-}
-
 .group {
   border-top: 1px solid var(--line);
 }

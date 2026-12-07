@@ -109,8 +109,10 @@ function onCreated() {
 .home-head {
   display: flex;
   align-items: baseline;
+  justify-content: center;
   gap: var(--sp-3);
   margin-bottom: var(--sp-6);
+  text-align: center;
 }
 
 .home-title {
