@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app';
 import PeriodSection from '../components/PeriodSection.vue';
-import ProgressBar from '../components/ProgressBar.vue';
 import { dateLabel } from '../utils/date';
 
 const store = useAppStore();
@@ -92,16 +91,6 @@ onBeforeUnmount(() => {
       </div>
 
       <template v-else>
-        <section class="overall">
-          <div class="overall-meta">
-            <span class="overall-count">
-              <strong>{{ progress.done }}</strong> / {{ progress.total }}
-            </span>
-            <span class="overall-pct">{{ percent }}%</span>
-          </div>
-          <ProgressBar :done="progress.done" :total="progress.total" :height="6" />
-        </section>
-
         <div class="periods">
           <PeriodSection
             v-for="period in schedule.periods"
@@ -120,8 +109,10 @@ onBeforeUnmount(() => {
           </div>
 
           <template v-else-if="!archiveConfirm">
-            <button class="btn btn-primary btn-block" type="button" @click="archiveConfirm = true">
-              完成当日
+            <button class="btn btn-primary btn-block finish-btn" type="button" @click="archiveConfirm = true">
+              <span class="finish-fill" :style="{ width: `${percent}%` }" />
+              <span class="finish-label">完成当日</span>
+              <span class="finish-count">{{ progress.done }} / {{ progress.total }}</span>
             </button>
           </template>
 
@@ -152,37 +143,8 @@ onBeforeUnmount(() => {
   padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
-.overall {
-  padding: 2px 0 10px;
-}
-
-.overall-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.overall-count {
-  font-size: 14px;
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.overall-count strong {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.overall-pct {
-  font-size: 12px;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
-
 .periods {
-  margin-top: 0;
+  margin-top: var(--sp-3);
   border-top: 1px solid var(--line);
 }
 
@@ -192,6 +154,36 @@ onBeforeUnmount(() => {
 
 .finish .btn {
   height: 46px;
+}
+
+.finish-btn {
+  position: relative;
+  overflow: hidden;
+  justify-content: space-between;
+  padding: 0 var(--sp-5);
+}
+
+.finish-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: currentColor;
+  opacity: 0.22;
+  transition: width 0.34s var(--ease);
+}
+
+.finish-label,
+.finish-count {
+  position: relative;
+  z-index: 1;
+}
+
+.finish-count {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
 }
 
 .archived {
