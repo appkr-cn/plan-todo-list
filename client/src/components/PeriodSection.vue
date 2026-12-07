@@ -152,8 +152,6 @@ defineEmits(['toggle', 'note']);
 
 .check-row.done .check-label {
   color: var(--text-3);
-  text-decoration: line-through;
-  text-decoration-color: var(--line-strong);
 }
 
 .note {
