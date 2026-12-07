@@ -52,7 +52,7 @@ defineEmits(['toggle', 'note']);
 
 <style scoped>
 .pgroup {
-  padding: var(--sp-5) 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -65,7 +65,7 @@ defineEmits(['toggle', 'note']);
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
+  margin-bottom: var(--sp-2);
 }
 
 .pgroup-name {
@@ -104,15 +104,15 @@ defineEmits(['toggle', 'note']);
 }
 
 .pgroup-list {
-  margin: var(--sp-2) 0 var(--sp-3);
+  margin: 5px 0 var(--sp-2);
 }
 
 .check-row {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  min-height: 48px;
-  padding: var(--sp-2) 0;
+  min-height: 40px;
+  padding: 3px 0;
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
@@ -120,7 +120,7 @@ defineEmits(['toggle', 'note']);
 
 .check-row.is-static {
   cursor: default;
-  min-height: 40px;
+  min-height: 34px;
 }
 
 .check-row.is-locked {
@@ -159,13 +159,14 @@ defineEmits(['toggle', 'note']);
 .note {
   display: block;
   width: 100%;
-  padding: var(--sp-3) var(--sp-4);
+  min-height: 46px;
+  padding: 9px var(--sp-3);
   border: 0;
   border-radius: var(--r-sm);
   background: var(--bg-soft);
   color: var(--text);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.5;
   resize: none;
   outline: none;
   transition: background-color 0.18s var(--ease);
@@ -180,10 +181,10 @@ defineEmits(['toggle', 'note']);
 }
 
 .note-readonly {
-  padding: var(--sp-3) 0 0;
+  padding: var(--sp-2) 0 0;
   color: var(--text-2);
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.55;
   white-space: pre-wrap;
 }
 </style>

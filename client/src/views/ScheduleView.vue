@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .overall {
-  padding: var(--sp-4) 0 var(--sp-5);
+  padding: 8px 0 var(--sp-4);
 }
 
 .overall-meta {
@@ -177,12 +177,12 @@ onBeforeUnmount(() => {
 }
 
 .periods {
-  margin-top: var(--sp-2);
+  margin-top: 2px;
   border-top: 1px solid var(--line);
 }
 
 .finish {
-  margin-top: var(--sp-8);
+  margin-top: var(--sp-6);
 }
 
 .archived {
