@@ -285,11 +285,21 @@ li {
 
 /* 便当格：无描边，只留极淡投影，格子更像实体卡片 */
 :root[data-theme='bento'] .item-card,
-:root[data-theme='bento'] .status-bar,
 :root[data-theme='bento'] .chip,
 :root[data-theme='bento'] .month,
 :root[data-theme='bento'] .group {
   box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 26px -18px rgba(17, 24, 39, 0.28);
+}
+
+/* 首页状态条在便当格下收成一张白卡，避免只有下侧投影造成的「上边框缺失」 */
+:root[data-theme='bento'] .status-bar {
+  padding: 6px;
+  border-radius: var(--r-lg);
+  background: var(--bg-card);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 1px 2px rgba(17, 24, 39, 0.04),
+    0 10px 26px -18px rgba(17, 24, 39, 0.28);
 }
 
 :root[data-theme='bento'] .month {
