@@ -71,7 +71,7 @@ function onMask() {
   width: min(560px, 100%);
   max-height: 90vh;
   max-height: 90dvh;
-  background: var(--bg-card);
+  background: var(--bg-sheet);
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   overflow: hidden;
   box-shadow: var(--shadow-sheet);

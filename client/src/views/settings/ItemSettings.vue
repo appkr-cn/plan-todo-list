@@ -239,7 +239,7 @@ async function remove() {
   margin-top: var(--sp-3);
   padding: var(--sp-2) 0;
   font-size: 13px;
-  color: #a13a34;
+  color: var(--danger);
   text-align: center;
 }
 
@@ -284,7 +284,7 @@ async function remove() {
 
 .field-err {
   font-size: 13px;
-  color: #a13a34;
+  color: var(--danger);
 }
 
 .confirm-text {
@@ -308,7 +308,7 @@ async function remove() {
 }
 
 .btn-danger {
-  background: #a13a34;
+  background: var(--danger);
   color: #fff;
 }
 

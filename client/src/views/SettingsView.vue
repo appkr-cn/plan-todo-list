@@ -164,7 +164,7 @@ async function run(kind) {
 }
 
 .row-btn.danger {
-  color: #a13a34;
+  color: var(--danger);
 }
 
 .confirm-text {
@@ -188,7 +188,7 @@ async function run(kind) {
 }
 
 .btn-danger {
-  background: #a13a34;
+  background: var(--danger);
   color: #fff;
 }
 

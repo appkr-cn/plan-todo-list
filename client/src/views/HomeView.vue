@@ -61,6 +61,14 @@ function onCreated() {
     <template v-else>
       <header class="home-head">
         <h1 class="home-title">{{ todayLabel }}</h1>
+        <button
+          class="theme-toggle"
+          type="button"
+          :aria-label="store.theme === 'glass' ? '切换到浅色模式' : '切换到玻璃模式'"
+          @click="store.toggleTheme()"
+        >
+          <Icon :name="store.theme === 'glass' ? 'sun' : 'sparkles'" :size="16" />
+        </button>
       </header>
 
       <button v-if="!store.todaySchedule" class="create-bar" type="button" @click="creating = true">
@@ -107,12 +115,37 @@ function onCreated() {
 
 <style scoped>
 .home-head {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: center;
   gap: var(--sp-3);
   margin-bottom: var(--sp-6);
   text-align: center;
+}
+
+.theme-toggle {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-2);
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.theme-toggle:active {
+  transform: scale(0.94);
+}
+
+:root[data-theme='glass'] .theme-toggle {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 .home-title {

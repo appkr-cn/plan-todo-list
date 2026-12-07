@@ -181,7 +181,7 @@ async function submit() {
 .pick-err {
   padding-top: var(--sp-3);
   font-size: 13px;
-  color: #c0392b;
+  color: var(--danger);
 }
 
 .confirm {

@@ -46,4 +46,39 @@
 
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --shadow-sheet: 0 24px 80px rgba(0, 0, 0, 0.16);
+
+  /* 主题派生色 */
+  --bg-sheet: #ffffff;
+  --tab-bg: rgba(255, 255, 255, 0.88);
+  --danger: #a13a34;
+  --glass-edge: transparent;
+}
+
+/* 玻璃拟态：深色底 + 彩色光斑 + 半透明白卡 */
+:root[data-theme='glass'] {
+  --bg-page: #0b1026;
+  --bg-card: rgba(255, 255, 255, 0.11);
+  --bg-soft: rgba(255, 255, 255, 0.07);
+  --bg-sink: rgba(255, 255, 255, 0.16);
+  --line: rgba(255, 255, 255, 0.13);
+  --line-strong: rgba(255, 255, 255, 0.26);
+
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.72);
+  --text-3: rgba(255, 255, 255, 0.46);
+
+  --accent: #7c5cff;
+  --accent-soft: rgba(124, 92, 255, 0.26);
+  --accent-ink: #bfaeff;
+
+  --state-empty: rgba(255, 255, 255, 0.07);
+  --state-todo: rgba(255, 255, 255, 0.12);
+  --state-partial: rgba(255, 255, 255, 0.34);
+  --state-done: #7c5cff;
+
+  --bg-sheet: rgba(20, 24, 46, 0.94);
+  --tab-bg: rgba(11, 16, 38, 0.74);
+  --danger: #ff7a70;
+  --shadow-sheet: 0 24px 80px rgba(0, 0, 0, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.18);
 }

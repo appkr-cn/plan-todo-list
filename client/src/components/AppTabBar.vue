@@ -40,7 +40,7 @@ const activePath = computed(() => route.path);
   bottom: 0;
   z-index: 40;
   padding-bottom: env(safe-area-inset-bottom);
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--tab-bg);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   box-shadow: inset 0 1px 0 var(--line);

@@ -20,6 +20,17 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+/* 玻璃模式：深色底 + 两枚大范围模糊彩色光斑 */
+:root[data-theme='glass'] body {
+  background:
+    radial-gradient(52% 40% at 8% 4%, rgba(124, 92, 255, 0.62), transparent 68%),
+    radial-gradient(48% 36% at 96% 20%, rgba(34, 211, 238, 0.44), transparent 70%),
+    radial-gradient(70% 46% at 46% 106%, rgba(84, 72, 210, 0.40), transparent 72%),
+    #0b1026;
+  background-attachment: fixed;
 }
 
 button,
@@ -162,7 +173,39 @@ li {
 }
 
 @media (min-width: 640px) {
-  body {
+  :root:not([data-theme='glass']) body {
     background: #f2f2f3;
   }
+}
+
+/* 玻璃模式：按钮与表面的通透处理 */
+:root[data-theme='glass'] .btn-primary {
+  background: #ffffff;
+  color: #0b1026;
+}
+
+:root[data-theme='glass'] .btn-ghost {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='glass'] .item-card,
+:root[data-theme='glass'] .status-bar,
+:root[data-theme='glass'] .chip,
+:root[data-theme='glass'] .group,
+:root[data-theme='glass'] .month,
+:root[data-theme='glass'] .sheet,
+:root[data-theme='glass'] .tabbar {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+:root[data-theme='glass'] .item-card,
+:root[data-theme='glass'] .chip,
+:root[data-theme='glass'] .group {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='glass'] .mask {
+  background: rgba(4, 6, 18, 0.58);
 }
