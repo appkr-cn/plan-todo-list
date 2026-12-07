@@ -104,6 +104,10 @@ defineEmits(['toggle', 'note']);
 }
 
 .pgroup-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-4);
+  row-gap: 1px;
   margin: 4px 0 6px;
 }
 
@@ -145,8 +149,12 @@ defineEmits(['toggle', 'note']);
 }
 
 .check-label {
+  min-width: 0;
   font-size: 14px;
   color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: color 0.18s var(--ease);
 }
 
