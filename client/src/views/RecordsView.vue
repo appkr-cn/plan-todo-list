@@ -100,14 +100,19 @@ async function open(record) {
 }
 
 .rec-day {
+  flex: none;
+  min-width: 68px;
   font-size: 15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .rec-week {
+  flex: none;
+  min-width: 30px;
   font-size: 12px;
   color: var(--text-3);
+  text-align: left;
 }
 
 .rec-blocks {
