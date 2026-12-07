@@ -3,6 +3,7 @@ import Icon from './Icon.vue';
 
 defineProps({
   period: { type: Object, required: true },
+  index: { type: Number, default: 0 },
   readonly: { type: Boolean, default: false },
   lockItems: { type: Boolean, default: false },
 });
@@ -14,6 +15,7 @@ defineEmits(['toggle', 'note']);
   <section class="pgroup">
     <header class="pgroup-head">
       <span class="pgroup-title">
+        <span v-if="index" class="pgroup-index">{{ String(index).padStart(2, '0') }}</span>
         <span class="pgroup-dot" :class="`is-${period.status}`" />
         {{ period.name }}
       </span>
@@ -79,6 +81,11 @@ defineEmits(['toggle', 'note']);
   height: 8px;
   border-radius: 999px;
   background: var(--state-empty);
+}
+
+/* 编号只在纸刊主题露出，其余主题保持原来的圆点开头 */
+.pgroup-index {
+  display: none;
 }
 
 .pgroup-dot.is-todo {

@@ -28,6 +28,6 @@ const percent = computed(() => (props.total > 0 ? Math.round((props.done / props
   height: 100%;
   border-radius: 999px;
   background: var(--accent);
-  transition: width 0.32s var(--ease);
+  transition: width 0.52s cubic-bezier(0.22, 1.08, 0.32, 1);
 }
 </style>

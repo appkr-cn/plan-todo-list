@@ -16,10 +16,11 @@ const themes = [
   { key: 'bento', label: '便当格' },
   { key: 'dark', label: '暗黑' },
   { key: 'yahai', label: '雅黑' },
+  { key: 'paper', label: '纸刊' },
 ];
 
 const themeIcon = computed(
-  () => ({ bento: 'grid', dark: 'moon', yahai: 'layers' })[store.theme] || 'grid'
+  () => ({ bento: 'grid', dark: 'moon', yahai: 'layers', paper: 'file' })[store.theme] || 'grid'
 );
 
 function pickTheme(key) {
@@ -42,8 +43,10 @@ const blocks = computed(() => {
   }));
 });
 
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
 const month = computed(() => {
-  if (!store.today) return { title: '', cells: [] };
+  if (!store.today) return { title: '', kicker: '', cells: [] };
   const [year, mon] = store.today.split('-').map(Number);
   const first = new Date(year, mon - 1, 1);
   const lead = (first.getDay() + 6) % 7;
@@ -63,7 +66,7 @@ const month = computed(() => {
     });
   }
 
-  return { title: `${mon}月`, cells };
+  return { title: `${mon}月`, kicker: `${MONTHS[mon - 1]} ${year}`, cells };
 });
 
 function onCreated() {
@@ -73,7 +76,11 @@ function onCreated() {
 
 <template>
   <div class="page home">
-    <div v-if="!store.ready" class="loading">加载中</div>
+    <div v-if="!store.ready" class="sk-stack home-sk">
+      <div class="sk" style="height: 30px; width: 62%" />
+      <div class="sk" style="height: 54px" />
+      <div class="sk" style="height: 300px; margin-top: 12px" />
+    </div>
 
     <template v-else>
       <header class="home-head">
@@ -106,6 +113,7 @@ function onCreated() {
 
       <section class="month">
         <header class="month-head">
+          <span class="month-kicker">{{ month.kicker }}</span>
           <span class="month-title">{{ month.title }}</span>
         </header>
 
@@ -220,6 +228,11 @@ function onCreated() {
 .swatch-yahai {
   background: #1b1b1e;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 12px -10px 14px -6px #3dd68c;
+}
+
+.swatch-paper {
+  background: #fcfcf7;
+  box-shadow: inset 0 0 0 1px #111110, inset 11px -11px 0 -2px #d8f24b;
 }
 
 .theme-name {
@@ -341,6 +354,14 @@ function onCreated() {
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: var(--sp-4);
+}
+
+.month-kicker {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
 }
 
 .month-title {

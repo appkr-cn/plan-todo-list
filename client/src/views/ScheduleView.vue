@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app';
 import PeriodSection from '../components/PeriodSection.vue';
+import AnimatedNumber from '../components/AnimatedNumber.vue';
 import { dateLabel } from '../utils/date';
 
 const store = useAppStore();
@@ -74,7 +75,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="page">
-    <div v-if="!store.ready" class="loading">加载中</div>
+    <div v-if="!store.ready" class="sk-stack">
+      <div class="sk" style="height: 24px; width: 40%; margin: 0 auto 18px" />
+      <div v-for="i in 5" :key="i" class="sk" style="height: 98px" />
+    </div>
 
     <template v-else>
       <header class="page-head">
@@ -93,9 +97,10 @@ onBeforeUnmount(() => {
       <template v-else>
         <div class="periods">
           <PeriodSection
-            v-for="period in schedule.periods"
+            v-for="(period, i) in schedule.periods"
             :key="period.id"
             :period="period"
+            :index="i + 1"
             :lock-items="archived"
             @toggle="onToggle"
             @note="onNote"
@@ -112,7 +117,7 @@ onBeforeUnmount(() => {
             <button class="btn btn-primary btn-block finish-btn" type="button" @click="archiveConfirm = true">
               <span class="finish-fill" :style="{ width: `${percent}%` }" />
               <span class="finish-label">完成当日</span>
-              <span class="finish-count">{{ progress.done }} / {{ progress.total }}</span>
+              <span class="finish-count"><AnimatedNumber :value="progress.done" /> / {{ progress.total }}</span>
             </button>
           </template>
 
@@ -170,7 +175,7 @@ onBeforeUnmount(() => {
   bottom: 0;
   background: currentColor;
   opacity: 0.22;
-  transition: width 0.34s var(--ease);
+  transition: width 0.52s cubic-bezier(0.22, 1.08, 0.32, 1);
 }
 
 .finish-label,

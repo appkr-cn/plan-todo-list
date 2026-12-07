@@ -162,16 +162,57 @@ li {
   opacity: 0;
 }
 
+/* 骨架屏：首屏等待时给形状，别只给一行「加载中」 */
+.sk {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--bg-sink);
+}
+
+.sk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.66), transparent);
+  animation: sk-sweep 1.15s ease-in-out infinite;
+}
+
+:root[data-theme='dark'] .sk::after,
+:root[data-theme='yahai'] .sk::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+}
+
+.sk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@keyframes sk-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk::after {
+    animation: none;
+  }
+}
+
 @media (min-width: 640px) {
-  :root:not([data-theme='dark']) body {
+  :root[data-theme='bento'] body {
     background: #f2f2f3;
   }
 }
 
-/* 便当格是默认形态，暗黑与雅黑沿用同一套结构，只换配色 */
+/* 便当格是默认形态，暗黑与雅黑沿用同一套结构，只换配色；纸刊同样是这套骨架 */
 :root[data-theme='bento'] .month,
 :root[data-theme='dark'] .month,
-:root[data-theme='yahai'] .month {
+:root[data-theme='yahai'] .month,
+:root[data-theme='paper'] .month {
   padding: var(--sp-5);
   border-radius: var(--r-lg);
   background: var(--bg-card);
@@ -179,7 +220,8 @@ li {
 
 :root[data-theme='bento'] .group,
 :root[data-theme='dark'] .group,
-:root[data-theme='yahai'] .group {
+:root[data-theme='yahai'] .group,
+:root[data-theme='paper'] .group {
   padding: 0 var(--sp-4);
   border-radius: var(--r-lg);
   background: var(--bg-card);
@@ -189,7 +231,8 @@ li {
 /* 卡片已经包住分组，首尾那两条分隔线去掉，免得卡内多出两道横线 */
 :root[data-theme='bento'] .group > *:last-child,
 :root[data-theme='dark'] .group > *:last-child,
-:root[data-theme='yahai'] .group > *:last-child {
+:root[data-theme='yahai'] .group > *:last-child,
+:root[data-theme='paper'] .group > *:last-child {
   border-bottom: 0;
 }
 
@@ -302,4 +345,283 @@ li {
 :root[data-theme='yahai'] .create-bar {
   background: var(--accent);
   color: #08120c;
+}
+
+/* ===== 纸刊：发丝线 + 纯黑 + 酸柠，没有投影，靠线和留白分层 ===== */
+
+:root[data-theme='paper'] .month,
+:root[data-theme='paper'] .group,
+:root[data-theme='paper'] .item-card,
+:root[data-theme='paper'] .chip {
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:root[data-theme='paper'] .group {
+  border-top: 0;
+}
+
+:root[data-theme='paper'] .group > *:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme='paper'] .pgroup .note {
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  border-radius: var(--r-xs);
+}
+
+:root[data-theme='paper'] .pgroup .note:focus {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #111110;
+}
+
+/* 未勾的方框在纸上要能看清 */
+:root[data-theme='paper'] .inline-box,
+:root[data-theme='paper'] .check-box {
+  box-shadow: inset 0 0 0 1.4px rgba(17, 17, 16, 0.32);
+}
+
+:root[data-theme='paper'] .inline-check.done .inline-box,
+:root[data-theme='paper'] .check-row.done .check-box {
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.24);
+}
+
+/* 半完成用斜线网纹，和「做完的酸柠块」区分得更干净 */
+:root[data-theme='paper'] .block.is-partial,
+:root[data-theme='paper'] .pgroup-dot.is-partial {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(17, 17, 16, 0.46) 0 1px,
+    transparent 1px 4px
+  );
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.28);
+}
+
+:root[data-theme='paper'] .day.is-partial,
+:root[data-theme='paper'] .cell.is-partial {
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.26);
+}
+
+/* 行程页时段编号 01–05，等宽字，编辑体的目录感 */
+:root[data-theme='paper'] .pgroup-index {
+  display: inline-block;
+  margin-right: 2px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme='paper'] .pgroup-dot {
+  display: none;
+}
+
+:root[data-theme='paper'] .pgroup-title {
+  letter-spacing: -0.02em;
+}
+
+:root[data-theme='paper'] .pgroup-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
+
+/* 主按钮：纯黑块 + 纸上白字，圆角收到 14 */
+:root[data-theme='paper'] .btn-primary {
+  background: #111110;
+  color: #f7f6ee;
+  border-radius: var(--r-md);
+}
+
+:root[data-theme='paper'] .create-bar {
+  height: 54px;
+  background: #111110;
+  color: #f7f6ee;
+  border-radius: var(--r-md);
+}
+
+:root[data-theme='paper'] .create-bar svg {
+  color: var(--accent);
+}
+
+:root[data-theme='paper'] .btn-ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* 完成当日：纸底黑框，进度用酸柠从左填进去 */
+:root[data-theme='paper'] .finish-btn {
+  background: var(--bg-card);
+  color: #111110;
+  box-shadow: inset 0 0 0 1px #111110;
+}
+
+:root[data-theme='paper'] .finish-fill {
+  background: var(--accent);
+  opacity: 1;
+}
+
+/* 酸柠块上压黑字 */
+:root[data-theme='paper'] .day.is-done,
+:root[data-theme='paper'] .cell.is-done,
+:root[data-theme='paper'] .check-row.done .check-box,
+:root[data-theme='paper'] .inline-check.done .inline-box {
+  color: #111110;
+  box-shadow: none;
+}
+
+/* 时段管理里的项目胶囊：选中态是满色块，字必须压深 */
+:root[data-theme='paper'] .chips .chip.active {
+  color: #111110;
+}
+
+:root[data-theme='yahai'] .chips .chip.active {
+  color: #08120c;
+}
+
+/* 页面右上角的版本/日期改成等宽小标 */
+:root[data-theme='paper'] .page-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root[data-theme='paper'] .section-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* 设置项图标：酸柠小方块，配黑描边，像速查图里的模块编号 */
+:root[data-theme='paper'] .row-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.22);
+  color: #111110;
+}
+
+/* 底部导航：纸底 + 墨线，激活项加一颗酸柠点 */
+:root[data-theme='paper'] .tabbar {
+  box-shadow: inset 0 1px 0 rgba(17, 17, 16, 0.14);
+}
+
+:root[data-theme='paper'] .tab.active .tab-label::after {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 3px;
+  border-radius: 999px;
+  background: #111110;
+  box-shadow: 0 0 0 2px var(--accent);
+  vertical-align: 2px;
+}
+
+:root[data-theme='paper'] .toast,
+:root[data-theme='paper'] .settings-toast {
+  background: #111110;
+  color: var(--accent);
+}
+
+/* 首页：月份改成一枚等宽小标 + 大号月份，像刊物目录头 */
+:root[data-theme='paper'] .month-kicker {
+  display: block;
+}
+
+:root[data-theme='paper'] .month-head {
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 10px;
+}
+
+:root[data-theme='paper'] .month-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+:root[data-theme='paper'] .weekdays span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+:root[data-theme='paper'] .day {
+  border-radius: 8px;
+}
+
+:root[data-theme='paper'] .day.is-todo {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:root[data-theme='paper'] .day.is-today {
+  box-shadow: inset 0 0 0 1.5px #111110;
+}
+
+:root[data-theme='paper'] .day.is-done.is-today {
+  box-shadow: inset 0 0 0 1.5px #111110;
+}
+
+/* 首页五个时段格子：空格只用发丝线勾出来，完成压酸柠 */
+:root[data-theme='paper'] .cell {
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+:root[data-theme='paper'] .cell.is-empty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:root[data-theme='paper'] .cell.is-todo {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.28);
+}
+
+:root[data-theme='paper'] .status-bar {
+  padding: 0;
+}
+
+:root[data-theme='paper'] .status-go {
+  background: #111110;
+  color: var(--accent);
+}
+
+:root[data-theme='paper'] .status-go.is-done {
+  background: #111110;
+  color: var(--accent);
+}
+
+:root[data-theme='paper'] .theme-toggle {
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: #111110;
+}
+
+/* 标题与日期走大号紧排 + 等宽副文，像刊物页眉 */
+:root[data-theme='paper'] .page-title,
+:root[data-theme='paper'] .home-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+:root[data-theme='paper'] .rec-day,
+:root[data-theme='paper'] .rec-week,
+:root[data-theme='paper'] .row-meta,
+:root[data-theme='paper'] .pick-time {
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme='paper'] .row-label {
+  letter-spacing: -0.01em;
 }

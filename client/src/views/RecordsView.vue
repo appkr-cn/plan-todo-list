@@ -6,6 +6,7 @@ import SheetModal from '../components/SheetModal.vue';
 import StatusBlock from '../components/StatusBlock.vue';
 import PeriodSection from '../components/PeriodSection.vue';
 import ProgressBar from '../components/ProgressBar.vue';
+import AnimatedNumber from '../components/AnimatedNumber.vue';
 import { dateLabel, shortDate, weekName } from '../utils/date';
 
 const store = useAppStore();
@@ -37,10 +38,15 @@ async function open(record) {
   <div class="page">
     <header class="page-head">
       <h1 class="page-title">记录</h1>
-      <span class="page-meta">{{ records.length }} 天</span>
+      <span class="page-meta"><AnimatedNumber :value="records.length" /> 天</span>
     </header>
 
-    <div v-if="!records.length" class="empty">还没有记录</div>
+    <div v-if="!store.ready" class="sk-stack">
+      <div class="sk" style="height: 24px; width: 40%; margin: 0 auto 18px" />
+      <div v-for="i in 6" :key="i" class="sk" style="height: 56px" />
+    </div>
+
+    <div v-else-if="!records.length" class="empty">还没有记录</div>
 
     <ul v-else class="rec-list">
       <li v-for="r in records" :key="r.id" class="rec-row" @click="open(r)">
@@ -66,7 +72,7 @@ async function open(record) {
           <ProgressBar :done="detail.progress.done" :total="detail.progress.total" :height="4" />
         </div>
 
-        <PeriodSection v-for="p in detail.periods" :key="p.id" :period="p" readonly />
+        <PeriodSection v-for="(p, i) in detail.periods" :key="p.id" :period="p" :index="i + 1" readonly />
       </template>
     </SheetModal>
   </div>

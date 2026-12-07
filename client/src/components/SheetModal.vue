@@ -130,12 +130,18 @@ function onMask() {
 
 .sheet-enter-active,
 .sheet-leave-active {
-  transition: opacity 0.24s var(--ease);
+  transition: opacity 0.22s var(--ease);
 }
 
 .sheet-enter-active .sheet,
 .sheet-leave-active .sheet {
-  transition: transform 0.32s var(--ease);
+  transform-origin: 50% 100%;
+  transition: transform 0.4s cubic-bezier(0.22, 1.14, 0.34, 1);
+}
+
+.sheet-leave-active .sheet {
+  transition-duration: 0.2s;
+  transition-timing-function: var(--ease);
 }
 
 .sheet-enter-from,
@@ -145,7 +151,19 @@ function onMask() {
 
 .sheet-enter-from .sheet,
 .sheet-leave-to .sheet {
-  transform: translateY(24px);
+  transform: translateY(22px) scale(0.965);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-enter-active .sheet,
+  .sheet-leave-active .sheet {
+    transition-duration: 0.01s;
+  }
+
+  .sheet-enter-from .sheet,
+  .sheet-leave-to .sheet {
+    transform: none;
+  }
 }
 
 @media (min-width: 640px) {
@@ -156,6 +174,11 @@ function onMask() {
   .sheet {
     border-radius: var(--r-xl);
     max-height: 84vh;
+  }
+
+  .sheet-enter-active .sheet,
+  .sheet-leave-active .sheet {
+    transform-origin: 50% 50%;
   }
 }
 </style>
