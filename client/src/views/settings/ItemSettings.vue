@@ -93,7 +93,7 @@ async function remove() {
       <li v-for="item in store.items" :key="item.id" class="item-card">
         <button class="item-main" type="button" @click="openEdit(item)">
           <span class="item-label">{{ item.label }}</span>
-          <span class="item-key">{{ item.key }}</span>
+          <span class="item-key" :title="item.key">{{ item.key }}</span>
         </button>
         <button class="item-del" type="button" aria-label="删除" @click.stop="deleteTarget = item">
           <Icon name="close" :size="12" />
@@ -154,7 +154,7 @@ async function remove() {
 <style scoped>
 .item-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-2);
 }
 
@@ -176,32 +176,37 @@ async function remove() {
   justify-content: center;
   gap: 2px;
   width: 100%;
-  min-height: 72px;
-  padding: var(--sp-3) var(--sp-8) var(--sp-3) var(--sp-4);
+  min-height: 64px;
+  padding: var(--sp-3) var(--sp-6) var(--sp-3) var(--sp-3);
   text-align: left;
 }
 
 .item-label {
-  font-size: 15px;
+  max-width: 100%;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.35;
   word-break: break-word;
 }
 
 .item-key {
-  font-size: 11px;
+  max-width: 100%;
+  font-size: 10px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .item-del {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 2px;
+  right: 2px;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   border-radius: 999px;
   color: var(--text-3);
   opacity: 0;
