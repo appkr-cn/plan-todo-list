@@ -78,9 +78,10 @@ function onMask() {
 }
 
 .sheet-head {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--sp-3);
   padding: var(--sp-5) var(--sp-5) var(--sp-3);
   flex: none;
@@ -90,14 +91,18 @@ function onMask() {
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  text-align: center;
 }
 
 .sheet-close {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--sp-5) - 6px);
+  transform: translateY(-50%);
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  margin-right: -6px;
   border-radius: 999px;
   color: var(--text-2);
   transition: background-color 0.16s var(--ease);

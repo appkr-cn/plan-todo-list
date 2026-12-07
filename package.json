@@ -1,6 +1,6 @@
 {
   "name": "plan-todo-list",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,5 +15,6 @@
     "puppeteer-core": "^26.0.0"
   }
 }
+
 
 
