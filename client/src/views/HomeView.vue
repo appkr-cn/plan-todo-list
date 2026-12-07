@@ -19,7 +19,7 @@ const themes = [
 ];
 
 const themeIcon = computed(
-  () => ({ light: 'sparkles', bento: 'grid', dark: 'moon' })[store.theme] || 'sparkles'
+  () => ({ light: 'sparkles', bento: 'grid', dark: 'moon' })[store.theme] || 'grid'
 );
 
 function pickTheme(key) {

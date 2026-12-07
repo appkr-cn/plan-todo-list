@@ -37,7 +37,7 @@ export const useAppStore = defineStore('app', {
     records: [],
     theme: THEMES.includes(localStorage.getItem('ptl.theme'))
       ? localStorage.getItem('ptl.theme')
-      : 'light',
+      : 'bento',
   }),
 
   getters: {

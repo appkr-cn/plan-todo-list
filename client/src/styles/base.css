@@ -168,7 +168,65 @@ li {
   }
 }
 
-/* 暗黑：主按钮与首页新建条反相为浅底深字，避免 --text 变白后白底白字 */
+/* 便当格与暗黑共用一套形态：卡片化、大圆角、无描边，只有配色不同 */
+:root[data-theme='bento'] .month,
+:root[data-theme='dark'] .month {
+  padding: var(--sp-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-card);
+}
+
+:root[data-theme='bento'] .group,
+:root[data-theme='dark'] .group {
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--bg-card);
+  border-top: 0;
+}
+
+/* 卡片已经包住分组，首尾那两条分隔线去掉，免得卡内多出两道横线 */
+:root[data-theme='bento'] .group > *:last-child,
+:root[data-theme='dark'] .group > *:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme='bento'] .item-card,
+:root[data-theme='bento'] .chip,
+:root[data-theme='bento'] .month,
+:root[data-theme='bento'] .group {
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 26px -18px rgba(17, 24, 39, 0.28);
+}
+
+/* 深底上看不见浅色投影，暗黑换成更深的一层，形态保持不变 */
+:root[data-theme='dark'] .item-card,
+:root[data-theme='dark'] .chip,
+:root[data-theme='dark'] .month,
+:root[data-theme='dark'] .group {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 12px 28px -18px rgba(0, 0, 0, 0.9);
+}
+
+:root[data-theme='bento'] .pgroup .note,
+:root[data-theme='dark'] .pgroup .note {
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:root[data-theme='bento'] .pgroup .note:focus {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:root[data-theme='dark'] .pgroup .note:focus {
+  background: var(--bg-soft);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* 主按钮：便当格深底白字，暗黑反相浅底深字 */
+:root[data-theme='bento'] .btn-primary {
+  background: #111827;
+  color: #ffffff;
+}
+
 :root[data-theme='dark'] .btn-primary,
 :root[data-theme='dark'] .create-bar {
   background: #f4f4f6;
@@ -178,41 +236,5 @@ li {
 :root[data-theme='dark'] .btn-ghost {
   background: var(--bg-soft);
   box-shadow: inset 0 0 0 1px var(--line);
-}
-
-/* 便当格：无描边，只留极淡投影，格子更像实体卡片 */
-:root[data-theme='bento'] .item-card,
-:root[data-theme='bento'] .chip,
-:root[data-theme='bento'] .month,
-:root[data-theme='bento'] .group {
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 26px -18px rgba(17, 24, 39, 0.28);
-}
-
-:root[data-theme='bento'] .month {
-  padding: var(--sp-5);
-  border-radius: var(--r-lg);
-  background: var(--bg-card);
-}
-
-:root[data-theme='bento'] .group {
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-lg);
-  background: var(--bg-card);
-}
-
-:root[data-theme='bento'] .btn-primary {
-  background: #111827;
-  color: #ffffff;
-}
-
-/* 便当格底与 --bg-soft 过于接近，小结输入框需要一点边界才看得见 */
-:root[data-theme='bento'] .pgroup .note {
-  background: var(--bg-card);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-:root[data-theme='bento'] .pgroup .note:focus {
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
