@@ -1,8 +1,7 @@
 <script setup>
-import ProgressBar from './ProgressBar.vue';
 import Icon from './Icon.vue';
 
-const props = defineProps({
+defineProps({
   period: { type: Object, required: true },
   readonly: { type: Boolean, default: false },
   lockItems: { type: Boolean, default: false },
@@ -14,29 +13,27 @@ defineEmits(['toggle', 'note']);
 <template>
   <section class="pgroup">
     <header class="pgroup-head">
-      <div class="pgroup-name">
+      <span class="pgroup-title">
         <span class="pgroup-dot" :class="`is-${period.status}`" />
         {{ period.name }}
-      </div>
-      <div class="pgroup-time">{{ period.start }} – {{ period.end }}</div>
+      </span>
+      <span class="pgroup-time">{{ period.start }} – {{ period.end }}</span>
+
+      <ul class="pgroup-inline">
+        <li
+          v-for="item in period.items"
+          :key="item.id"
+          class="inline-check"
+          :class="{ done: item.done, 'is-static': readonly || lockItems }"
+          @click="!readonly && !lockItems && $emit('toggle', item.id, !item.done)"
+        >
+          <span class="inline-box">
+            <Icon v-if="item.done" name="check" :size="10" />
+          </span>
+          <span class="inline-label">{{ item.label }}</span>
+        </li>
+      </ul>
     </header>
-
-    <ProgressBar :done="period.progress.done" :total="period.progress.total" :height="3" />
-
-    <ul class="pgroup-list">
-      <li
-        v-for="item in period.items"
-        :key="item.id"
-        class="check-row"
-        :class="{ done: item.done, 'is-static': readonly, 'is-locked': lockItems }"
-        @click="!readonly && !lockItems && $emit('toggle', item.id, !item.done)"
-      >
-        <span class="check-box">
-          <Icon v-if="item.done" name="check" :size="12" />
-        </span>
-        <span class="check-label">{{ item.label }}</span>
-      </li>
-    </ul>
 
     <textarea
       v-if="!readonly"
@@ -52,7 +49,7 @@ defineEmits(['toggle', 'note']);
 
 <style scoped>
 .pgroup {
-  padding: 8px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -62,14 +59,14 @@ defineEmits(['toggle', 'note']);
 
 .pgroup-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  margin-bottom: 6px;
+  gap: 4px 10px;
 }
 
-.pgroup-name {
+.pgroup-title {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 6px;
   font-size: 15px;
@@ -98,67 +95,66 @@ defineEmits(['toggle', 'note']);
 }
 
 .pgroup-time {
-  font-size: 12px;
+  flex: none;
   color: var(--text-3);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-.pgroup-list {
+.pgroup-inline {
   display: grid;
+  flex: 1 1 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--sp-4);
-  row-gap: 1px;
-  margin: 4px 0 6px;
+  column-gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.check-row {
+.inline-check {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  min-height: 34px;
-  padding: 1px 0;
+  gap: 7px;
+  min-width: 0;
+  padding: 2px 0;
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.check-row.is-static {
-  cursor: default;
-  min-height: 30px;
-}
-
-.check-row.is-locked {
+.inline-check.is-static {
   cursor: default;
 }
 
-.check-box {
+.inline-box {
   display: grid;
-  place-items: center;
   flex: none;
-  width: 19px;
-  height: 19px;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.4px var(--line-strong);
   color: #fff;
   transition: background-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
 
-.check-row.done .check-box {
+.inline-check.done .inline-box {
   background: var(--accent);
   box-shadow: none;
 }
 
-.check-label {
+.inline-label {
   min-width: 0;
-  font-size: 14px;
   color: var(--text);
+  font-size: 13.5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: color 0.18s var(--ease);
 }
 
-.check-row.done .check-label {
+.inline-check.done .inline-label {
   color: var(--text-3);
 }
 
@@ -166,6 +162,7 @@ defineEmits(['toggle', 'note']);
   display: block;
   width: 100%;
   min-height: 32px;
+  margin-top: 6px;
   padding: 5px var(--sp-3);
   border: 0;
   border-radius: var(--r-sm);

@@ -319,3 +319,14 @@ li {
   color: #ffffff;
 }
 
+/* 便当格底与 --bg-soft 过于接近，小结输入框需要一点边界才看得见 */
+:root[data-theme='bento'] .pgroup .note {
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:root[data-theme='bento'] .pgroup .note:focus {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
