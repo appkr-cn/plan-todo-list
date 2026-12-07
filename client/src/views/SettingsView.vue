@@ -159,7 +159,7 @@ async function run(kind) {
 }
 
 .row-btn {
-  justify-content: flex-start;
+  justify-content: center;
   color: var(--text);
 }
 

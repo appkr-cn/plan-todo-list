@@ -172,13 +172,13 @@ async function remove() {
 .item-main {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   gap: 2px;
   width: 100%;
   min-height: 64px;
-  padding: var(--sp-3) var(--sp-6) var(--sp-3) var(--sp-3);
-  text-align: left;
+  padding: var(--sp-3) var(--sp-3);
+  text-align: center;
 }
 
 .item-label {
@@ -187,6 +187,7 @@ async function remove() {
   font-weight: 500;
   line-height: 1.35;
   word-break: break-word;
+  text-align: center;
 }
 
 .item-key {
@@ -197,6 +198,7 @@ async function remove() {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: center;
 }
 
 .item-del {
