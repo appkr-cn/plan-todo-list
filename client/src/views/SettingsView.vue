@@ -64,7 +64,7 @@ async function run(kind) {
 
     <div class="group group-actions">
       <button class="row row-btn" type="button" @click="confirming = 'seed'">恢复示例数据</button>
-      <button class="row row-btn danger" type="button" @click="confirming = 'clear'">清空全部数据</button>
+      <button class="row row-btn danger" type="button" @click="confirming = 'clear'">清空全部日程</button>
     </div>
 
     <Transition name="fade">
@@ -73,14 +73,14 @@ async function run(kind) {
 
     <SheetModal
       :model-value="!!confirming"
-      :title="confirming === 'clear' ? '清空全部数据' : '恢复示例数据'"
+      :title="confirming === 'clear' ? '清空全部日程' : '恢复示例数据'"
       @update:model-value="confirming = ''"
       @request-close="confirming = ''"
     >
       <p class="confirm-text">
         {{
           confirming === 'clear'
-            ? '将删除全部日程、项目与时段绑定，五个时段的时间框架会保留。'
+            ? '将删除全部日程记录，项目库与时段配置都会保留。'
             : '补齐示例项目与近 7 天示例日程，已有数据不会被覆盖。'
         }}
       </p>

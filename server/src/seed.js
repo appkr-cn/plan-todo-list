@@ -1,4 +1,4 @@
-import { db, newId, nowISO, fmtDate, bumpGroup } from './db.js';
+import { db, newId, nowISO, fmtDate } from './db.js';
 import { createSchedule, updateSchedule, archiveSchedule, getScheduleByDate, savePeriods, getPeriods } from './services.js';
 
 const SEED_ITEMS = [
@@ -134,13 +134,8 @@ export function restoreSeed() {
   return { created };
 }
 
-/** 清空全部业务数据，保留五个时段的时间框架，方便用户从零填写 */
+/** 清空全部日程记录，项目库、时段配置与绑定全部保留 */
 export function clearAll() {
-  db.transaction(() => {
-    db.prepare('DELETE FROM schedules').run();
-    db.prepare('DELETE FROM period_items').run();
-    db.prepare('DELETE FROM items').run();
-  })();
-  bumpGroup();
-  return { ok: true };
+  const info = db.prepare('DELETE FROM schedules').run();
+  return { ok: true, deleted: info.changes };
 }

@@ -57,7 +57,7 @@ npm start          # http://localhost:3001
 | GET | `/api/records/:id` | 历史详情 |
 | GET | `/api/month?month=YYYY-MM` | 月视图每日状态 |
 | POST | `/api/admin/seed` | 补齐示例数据 |
-| POST | `/api/admin/clear` | 清空日程、项目与绑定（保留时段框架） |
+| POST | `/api/admin/clear` | 清空全部日程记录（项目库、时段配置与绑定保留） |
 
 ## 自测
 
