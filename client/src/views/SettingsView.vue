@@ -27,8 +27,8 @@ async function run(kind) {
       await store.clearAll();
       flash('已清空');
     } else {
-      await store.restoreSeed();
-      flash('已恢复示例数据');
+      const res = await store.restoreSeed();
+      flash(res?.created ? `已补回 ${res.created} 天示例日程` : '示例数据已是最新，无缺失');
     }
     confirming.value = '';
   } catch (e) {

@@ -84,11 +84,10 @@ function insertMissingPeriods() {
 }
 
 function seedSchedules() {
-  if (db.prepare('SELECT COUNT(*) c FROM schedules').get().c > 0) return 0;
-
   let created = 0;
   DAY_PLAN.forEach((plan, idx) => {
     const date = dayOffset(plan.offset);
+    // 逐日补齐：已有日程的日期跳过，缺哪天补哪天
     if (getScheduleByDate(date)) return;
 
     const selections = DAY_SELECTIONS[idx % DAY_SELECTIONS.length];

@@ -145,9 +145,10 @@ export const useAppStore = defineStore('app', {
     },
 
     async restoreSeed() {
-      await api.restoreSeed();
+      const res = await api.restoreSeed();
       await this.bootstrap();
       await this.loadRecords();
+      return res;
     },
   },
 });
