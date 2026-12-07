@@ -1,4 +1,4 @@
-import { db, newId, nowISO, currentGroup, bumpGroup } from './db.js';
+import { db, newId, nowISO, currentGroup, bumpGroup, getMeta, setMeta } from './db.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -103,15 +103,24 @@ export function savePeriods(input) {
   return { periods: getPeriods(), group: currentGroup() };
 }
 
-export function createItem({ key, label }) {
-  const itemKey = String(key || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9_]/g, '_');
-  if (!itemKey) throw new HttpError(400, '项目标识只能包含字母、数字、下划线');
-  if (!label || !String(label).trim()) throw new HttpError(400, '项目名称不能为空');
-  if (db.prepare('SELECT 1 FROM items WHERE item_key = ?').get(itemKey)) throw new HttpError(409, '项目标识已存在');
+/** 自动编号：item_01、item_02…，删除项目不回收序号，保证统计口径稳定 */
+function nextItemKey() {
+  let seq = Number(getMeta('item_seq', '0')) || 0;
+  for (let i = 0; i < 1000; i += 1) {
+    seq += 1;
+    const key = `item_${String(seq).padStart(2, '0')}`;
+    if (!db.prepare('SELECT 1 FROM items WHERE item_key = ?').get(key)) {
+      setMeta('item_seq', seq);
+      return key;
+    }
+  }
+  throw new HttpError(500, '项目编号生成失败');
+}
 
+export function createItem({ label }) {
+  if (!label || !String(label).trim()) throw new HttpError(400, '项目名称不能为空');
+
+  const itemKey = nextItemKey();
   const sort = (db.prepare('SELECT COALESCE(MAX(sort), -1) AS m FROM items').get().m || 0) + 1;
   const id = newId();
   const ts = nowISO();
@@ -121,21 +130,15 @@ export function createItem({ key, label }) {
   return getItems().find((i) => i.id === id);
 }
 
-export function updateItem(id, { key, label }) {
+export function updateItem(id, { label }) {
   const row = db.prepare('SELECT * FROM items WHERE id = ?').get(id);
   if (!row) throw new HttpError(404, '项目不存在');
 
-  let itemKey = row.item_key;
-  if (key !== undefined) {
-    itemKey = String(key).trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
-    if (!itemKey) throw new HttpError(400, '项目标识只能包含字母、数字、下划线');
-    const dup = db.prepare('SELECT 1 FROM items WHERE item_key = ? AND id <> ?').get(itemKey, id);
-    if (dup) throw new HttpError(409, '项目标识已存在');
-  }
   const nextLabel = label !== undefined ? String(label).trim() : row.label;
   if (!nextLabel) throw new HttpError(400, '项目名称不能为空');
 
-  db.prepare('UPDATE items SET item_key = ?, label = ?, updated_at = ? WHERE id = ?').run(itemKey, nextLabel, nowISO(), id);
+  // key 由系统自动分配，创建后不再变更
+  db.prepare('UPDATE items SET label = ?, updated_at = ? WHERE id = ?').run(nextLabel, nowISO(), id);
   return getItems().find((i) => i.id === id);
 }
 

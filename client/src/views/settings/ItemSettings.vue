@@ -53,15 +53,11 @@ async function submit() {
   busy.value = true;
   errMsg.value = '';
   try {
-    const payload = {
-      label: form.label.trim(),
-      key: form.key.trim() || `item_${Date.now().toString(36)}`,
-    };
     if (form.id) {
-      await store.editItem(form.id, payload);
+      await store.editItem(form.id, { label: form.label.trim() });
       flash('已更新');
     } else {
-      await store.addItem(payload);
+      await store.addItem({ label: form.label.trim() });
       flash('已添加');
     }
     formOpen.value = false;
@@ -93,14 +89,14 @@ async function remove() {
 
     <div v-if="!store.items.length" class="empty">还没有项目</div>
 
-    <ul v-else class="item-list">
-      <li v-for="item in store.items" :key="item.id" class="item-row">
+    <ul v-else class="item-grid">
+      <li v-for="item in store.items" :key="item.id" class="item-card">
         <button class="item-main" type="button" @click="openEdit(item)">
           <span class="item-label">{{ item.label }}</span>
           <span class="item-key">{{ item.key }}</span>
         </button>
-        <button class="item-del" type="button" aria-label="删除" @click="deleteTarget = item">
-          <Icon name="trash" :size="16" />
+        <button class="item-del" type="button" aria-label="删除" @click.stop="deleteTarget = item">
+          <Icon name="close" :size="12" />
         </button>
       </li>
     </ul>
@@ -120,10 +116,10 @@ async function remove() {
           <input v-model="form.label" class="input" maxlength="12" placeholder="晨跑" />
         </label>
 
-        <label class="field">
-          <span class="field-label">标识</span>
-          <input v-model="form.key" class="input" placeholder="morning_run" />
-        </label>
+        <div v-if="form.id" class="field">
+          <span class="field-label">编号</span>
+          <span class="field-value">{{ form.key }}</span>
+        </div>
 
         <p v-if="errMsg" class="field-err">{{ errMsg }}</p>
       </div>
@@ -156,54 +152,76 @@ async function remove() {
 </template>
 
 <style scoped>
-.item-list {
-  border-top: 1px solid var(--line);
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
 }
 
-.item-row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  border-bottom: 1px solid var(--line);
+.item-card {
+  position: relative;
+  border-radius: var(--r-sm);
+  background: var(--bg-soft);
+  transition: background-color 0.16s var(--ease);
+}
+
+.item-card:hover {
+  background: var(--bg-sink);
 }
 
 .item-main {
   display: flex;
-  align-items: baseline;
-  gap: var(--sp-3);
-  flex: 1;
-  min-width: 0;
-  padding: var(--sp-4) 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 72px;
+  padding: var(--sp-3) var(--sp-8) var(--sp-3) var(--sp-4);
   text-align: left;
 }
 
 .item-label {
   font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  word-break: break-word;
 }
 
 .item-key {
   font-size: 11px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .item-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
   display: grid;
   place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   color: var(--text-3);
-  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), opacity 0.16s var(--ease);
+  opacity: 0;
+  transition: opacity 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
 
 .item-del:hover {
-  background: var(--bg-soft);
+  background: var(--bg-card);
   color: #a13a34;
+}
+
+.item-card:hover .item-del,
+.item-del:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .item-del {
+    opacity: 0.5;
+  }
 }
 
 .fields {
@@ -222,6 +240,12 @@ async function remove() {
 .field-label {
   font-size: 12px;
   color: var(--text-3);
+}
+
+.field-value {
+  font-size: 14px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .input {
@@ -280,16 +304,5 @@ async function remove() {
   color: #fff;
   font-size: 13px;
   z-index: 60;
-}
-
-@media (hover: hover) {
-  .item-del {
-    opacity: 0;
-  }
-
-  .item-row:hover .item-del,
-  .item-del:focus-visible {
-    opacity: 1;
-  }
 }
 </style>
