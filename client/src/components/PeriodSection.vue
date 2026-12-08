@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import Icon from './Icon.vue';
 
 const props = defineProps({
@@ -19,16 +19,6 @@ const stamp = computed(
 
 // 单时段最多展示 3 个项目，其余不铺到界面上
 const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
-
-const visibleCount = computed(() => String(visibleItems.value.length).padStart(2, '0'));
-
-const confirming = ref(false);
-
-function confirmVoid() {
-  confirming.value = false;
-  if (props.period.voided) return;
-  emit('void', props.period.id, true);
-}
 </script>
 
 <template>
@@ -42,6 +32,15 @@ function confirmVoid() {
         <template v-if="index">{{ String(index).padStart(2, '0') }} / </template>{{ code }}
       </span>
       <span class="ticket-side">
+        <button
+          v-if="!readonly"
+          class="ticket-void"
+          :class="{ 'is-undo': period.voided }"
+          type="button"
+          @click="emit('void', period.id, !period.voided)"
+        >
+          {{ period.voided ? 'UNDO' : 'VOID' }}
+        </button>
         <span class="ticket-time">{{ period.start }} – {{ period.end }}</span>
         <span class="ticket-stamp" :class="`is-${period.status}`">{{ stamp }}</span>
       </span>
@@ -83,24 +82,6 @@ function confirmVoid() {
       @input="$emit('note', period.id, $event.target.value)"
     />
     <p v-else-if="period.note" class="note-readonly">{{ period.note }}</p>
-
-    <div class="ticket-foot">
-      <span class="foot-left">
-        <template v-if="!readonly">
-          <template v-if="period.voided">
-            <button class="foot-btn is-undo" type="button" @click="emit('void', period.id, false)">撤销作废</button>
-          </template>
-          <template v-else-if="confirming">
-            <span class="foot-ask">作废这个时段？</span>
-            <button class="foot-btn is-yes" type="button" @click="confirmVoid">确认</button>
-            <button class="foot-btn" type="button" @click="confirming = false">取消</button>
-          </template>
-          <button v-else class="foot-btn is-void-entry" type="button" @click="confirming = true">VOID</button>
-        </template>
-        <span v-if="!confirming">Keep this moment</span>
-      </span>
-      <span>{{ visibleCount }} items</span>
-    </div>
   </section>
 </template>
 
@@ -117,7 +98,6 @@ function confirmVoid() {
 /* 票根专用的几块结构，默认不参与布局，只在纸刊主题里展开 */
 .ticket-bar,
 .ticket-tear,
-.ticket-foot,
 .ticket-perf {
   display: none;
 }
