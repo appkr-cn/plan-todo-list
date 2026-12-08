@@ -21,8 +21,8 @@ const stamp = computed(
 // 单时段最多展示 3 个项目，其余不铺到界面上
 const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
 
-// 只读票根里只有一项的，票身太矮，两侧的半圆缺口去掉
-const bare = computed(() => props.readonly && (props.period.items || []).length === 1);
+// 归档票根（记录详情只读态）一律不做左右两侧的半圆开口
+const bare = computed(() => props.readonly);
 </script>
 
 <template>
