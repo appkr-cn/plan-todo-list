@@ -1,5 +1,14 @@
 # 变更记录
 
+## v1.23.1 — 2026-12-08
+
+### 清理
+
+- `base.css` 删掉 38 行无人引用的死样式：`.btn-accent`（与 `.btn-primary` 完全重复）、`.section-label` 及纸刊特化、`.check-row` / `.check-box` 的 4 处旧覆盖碎片（对应组件早已不存在，选择器永不命中）。
+- `tokens.css` 删掉全项目零引用的 `--r-2xl` 两处定义。
+- 删掉根目录 3 个残留日志（`dev-all.log` 77KB、`dev-server.log`、`dev-server.err.log`），都在 `.gitignore` 内，属旧启动方式留下的。
+- 重写历史移除 v1.22.0 引入的 OPPO Sans（148 片 / 14.29MB）：`.git` 从 48.35MB 降到 31.92MB，`git log --all -- client/public/fonts/oppo-sans` 已为空。所有 commit hash 因父链变化重算（v1.23.0 由 `8adfe86` 变为 `e2b062c`），标签已用 `--tag-name-filter` 同步重建，`git fsck` 无异常。
+- 清理后重建通过，三主题与预期一致；顺手删了两张验证截图外的临时脚本。
 ## v1.23.0 — 2026-12-08
 
 ### 新增

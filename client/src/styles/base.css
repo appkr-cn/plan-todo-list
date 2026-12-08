@@ -107,11 +107,6 @@ li {
   color: var(--on-accent);
 }
 
-.btn-accent {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
 .btn-ghost {
   background: var(--bg-soft);
   color: var(--text);
@@ -124,14 +119,6 @@ li {
 .btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
-}
-
-/* 分段标题 */
-.section-label {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--text-3);
 }
 
 /* 空状态 */
@@ -266,7 +253,6 @@ li {
 /* 绿色块上用深色字，白字在 #3DD68C 上会糊 */
 :root[data-theme='yahai'] .day.is-done,
 :root[data-theme='yahai'] .cell.is-done,
-:root[data-theme='yahai'] .check-row.done .check-box,
 :root[data-theme='yahai'] .inline-check.done .inline-box {
   color: #08120c;
 }
@@ -801,17 +787,12 @@ li {
 }
 
 /* 未勾的方框在纸上要能看清 */
-:root[data-theme='paper'] .inline-box,
-:root[data-theme='paper'] .check-box {
+:root[data-theme='paper'] .inline-box {
   box-shadow: inset 0 0 0 1.4px rgba(17, 17, 16, 0.42);
 }
 
 :root[data-theme='paper'] .inline-check.done .inline-box {
   box-shadow: inset 0 0 0 1.4px rgba(17, 17, 16, 0.24);
-}
-
-:root[data-theme='paper'] .check-row.done .check-box {
-  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.24);
 }
 
 /* 半完成用斜线网纹，和「做完的酸柠块」区分得更干净 */
@@ -869,8 +850,7 @@ li {
 
 /* 酸柠块上压黑字 */
 :root[data-theme='paper'] .day.is-done,
-:root[data-theme='paper'] .cell.is-done,
-:root[data-theme='paper'] .check-row.done .check-box {
+:root[data-theme='paper'] .cell.is-done {
   color: #111110;
   box-shadow: none;
 }
@@ -897,12 +877,6 @@ li {
   text-transform: uppercase;
 }
 
-:root[data-theme='paper'] .section-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 
 /* 设置项图标：酸柠小方块，配黑描边，像速查图里的模块编号 */
 :root[data-theme='paper'] .row-icon {
