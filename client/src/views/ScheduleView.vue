@@ -246,6 +246,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   padding-top: var(--sp-4);
   padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
@@ -411,6 +414,18 @@ onBeforeUnmount(() => {
   gap: var(--sp-3);
   width: 100%;
   max-width: 260px;
+}
+
+/* 空态占满页头以下的剩余高度，内容在窗口里上下居中，且不画外框 */
+.empty {
+  flex: 1;
+  justify-content: center;
+  padding: 0 0 8px;
+}
+
+:root[data-theme='paper'] .empty {
+  padding: 0 0 8px;
+  border: 0;
 }
 
 .toast {
