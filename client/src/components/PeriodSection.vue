@@ -1,7 +1,8 @@
 <script setup>
+import { computed } from 'vue';
 import Icon from './Icon.vue';
 
-defineProps({
+const props = defineProps({
   period: { type: Object, required: true },
   index: { type: Number, default: 0 },
   readonly: { type: Boolean, default: false },
@@ -9,10 +10,30 @@ defineProps({
 });
 
 defineEmits(['toggle', 'note']);
+
+const code = computed(() => String(props.period.periodKey || '').toUpperCase());
+
+const stamp = computed(
+  () => ({ done: 'DONE', partial: 'DOING', todo: 'TODO', empty: 'EMPTY' })[props.period.status] || 'TODO'
+);
+
+const itemCount = computed(() => String(props.period.items?.length || 0).padStart(2, '0'));
 </script>
 
 <template>
-  <section class="pgroup">
+  <section class="pgroup" :class="`is-${period.status}`">
+    <span class="ticket-perf" aria-hidden="true" />
+
+    <div class="ticket-bar">
+      <span class="ticket-code">
+        <template v-if="index">{{ String(index).padStart(2, '0') }} / </template>{{ code }}
+      </span>
+      <span class="ticket-side">
+        <span class="ticket-time">{{ period.start }} – {{ period.end }}</span>
+        <span class="ticket-stamp" :class="`is-${period.status}`">{{ stamp }}</span>
+      </span>
+    </div>
+
     <header class="pgroup-head">
       <span class="pgroup-title">
         <span v-if="index" class="pgroup-index">{{ String(index).padStart(2, '0') }}</span>
@@ -37,6 +58,8 @@ defineEmits(['toggle', 'note']);
       </ul>
     </header>
 
+    <div class="ticket-tear" aria-hidden="true" />
+
     <textarea
       v-if="!readonly"
       class="note"
@@ -46,6 +69,11 @@ defineEmits(['toggle', 'note']);
       @input="$emit('note', period.id, $event.target.value)"
     />
     <p v-else-if="period.note" class="note-readonly">{{ period.note }}</p>
+
+    <div class="ticket-foot">
+      <span>Keep this moment</span>
+      <span>{{ itemCount }} items</span>
+    </div>
   </section>
 </template>
 
@@ -57,6 +85,14 @@ defineEmits(['toggle', 'note']);
 
 .pgroup:last-child {
   border-bottom: 0;
+}
+
+/* 票根专用的几块结构，默认不参与布局，只在纸刊主题里展开 */
+.ticket-bar,
+.ticket-tear,
+.ticket-foot,
+.ticket-perf {
+  display: none;
 }
 
 .pgroup-head {

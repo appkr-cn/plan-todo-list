@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="paper">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ticket preview</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { createApp, h } from 'vue';
+      import './src/styles/tokens.css';
+      import './src/styles/base.css';
+      import PeriodSection from './src/components/PeriodSection.vue';
+
+      const theme = new URLSearchParams(location.search).get('theme');
+      if (theme) document.documentElement.dataset.theme = theme;
+
+      const mk = (key, name, start, end, status, labels, note, doneCount = 0) => ({
+        id: key,
+        periodKey: key,
+        name,
+        start,
+        end,
+        status,
+        note,
+        items: labels.map((label, i) => ({ id: `${key}-${i}`, label, done: i < doneCount })),
+      });
+
+      const periods = [
+        mk('morning', '早上', '05:00', '07:30', 'done', ['八段锦'], '站桩 10 分钟，肩松了', 1),
+        mk('forenoon', '上午', '08:30', '12:00', 'partial', ['专注工作', '喝水', '拉伸'], '', 1),
+        mk('noon', '中午', '12:00', '14:00', 'partial', ['午饭', '午休'], '午休 20 分钟', 1),
+        mk('afternoon', '下午', '14:00', '18:00', 'todo', ['散步', '复盘'], ''),
+        mk('evening', '晚上', '18:00', '22:00', 'empty', ['阅读'], ''),
+      ];
+
+      createApp({
+        render: () =>
+          h('div', { class: 'page' }, [
+            h(
+              'div',
+              { class: 'periods' },
+              periods.map((p, i) => h(PeriodSection, { period: p, index: i + 1 }))
+            ),
+          ]),
+      }).mount('#app');
+    </script>
+  </body>
+</html>

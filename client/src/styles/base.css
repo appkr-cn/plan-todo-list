@@ -365,15 +365,191 @@ li {
   border-bottom: 0;
 }
 
-:root[data-theme='paper'] .pgroup .note {
+/* ===== 日程页：每个时段一张票根 ===== */
+
+:root[data-theme='paper'] .periods {
+  margin-top: 18px;
+  border-top: 0;
+}
+
+:root[data-theme='paper'] .pgroup {
+  position: relative;
+  margin-bottom: 12px;
+  padding: 12px 18px 8px;
+  border-bottom: 0;
+  border-radius: 20px;
   background: var(--bg-card);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  border-radius: var(--r-xs);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 16px 26px -24px rgba(17, 17, 16, 0.8);
+}
+
+/* 左右两排打孔：页面底色的半圆压在卡边上，把描边「咬」断 */
+:root[data-theme='paper'] .ticket-perf {
+  display: block;
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  left: 0;
+  width: 100%;
+  background-image:
+    radial-gradient(circle 3px at 3px 10px, var(--bg-page) 96%, transparent 100%),
+    radial-gradient(circle 3px at calc(100% - 3px) 10px, var(--bg-page) 96%, transparent 100%);
+  background-size: 100% 20px;
+  background-repeat: repeat-y;
+  pointer-events: none;
+}
+
+:root[data-theme='paper'] .pgroup:last-child {
+  margin-bottom: 0;
+}
+
+/* 顶部中间的半圆缺口 */
+:root[data-theme='paper'] .pgroup::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 30px;
+  height: 15px;
+  transform: translateX(-50%);
+  border-radius: 0 0 15px 15px;
+  background: var(--bg-page);
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-top: 0;
+  box-shadow: inset 0 -2px 0 rgba(17, 17, 16, 0.03);
+}
+
+/* 票根首行：编号 / 英文时段 · 起止时间 · 状态戳 */
+:root[data-theme='paper'] .ticket-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-theme='paper'] .ticket-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:root[data-theme='paper'] .ticket-time {
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme='paper'] .ticket-stamp {
+  padding: 2px 5px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.3);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+}
+
+:root[data-theme='paper'] .ticket-stamp.is-done {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.22);
+  color: #111110;
+}
+
+:root[data-theme='paper'] .ticket-stamp.is-partial {
+  background: var(--state-partial);
+  color: #111110;
+}
+
+/* 票面主体 */
+:root[data-theme='paper'] .pgroup-head {
+  display: block;
+  margin-top: 6px;
+}
+
+:root[data-theme='paper'] .pgroup-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+:root[data-theme='paper'] .pgroup-index,
+:root[data-theme='paper'] .pgroup-dot,
+:root[data-theme='paper'] .pgroup-time {
+  display: none;
+}
+
+:root[data-theme='paper'] .pgroup-inline {
+  margin-top: 8px;
+  column-gap: 14px;
+}
+
+:root[data-theme='paper'] .inline-check {
+  gap: 8px;
+  padding: 3px 0;
+}
+
+:root[data-theme='paper'] .inline-label {
+  font-size: 13px;
+}
+
+/* 撕口：一条虚线 + 两侧咬进卡边的大缺口 */
+:root[data-theme='paper'] .ticket-tear {
+  display: block;
+  position: relative;
+  height: 1px;
+  margin: 10px 0 8px;
+  border-top: 1px dashed rgba(17, 17, 16, 0.26);
+}
+
+:root[data-theme='paper'] .ticket-tear::before,
+:root[data-theme='paper'] .ticket-tear::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--bg-page);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.06);
+}
+
+:root[data-theme='paper'] .ticket-tear::before {
+  left: -29px;
+}
+
+:root[data-theme='paper'] .ticket-tear::after {
+  right: -29px;
+}
+
+/* 小结写成「票面手写备注」：无框，一条虚线下划线 */
+:root[data-theme='paper'] .pgroup .note {
+  min-height: 28px;
+  padding: 4px 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px dashed var(--line-strong);
+  font-size: 12.5px;
 }
 
 :root[data-theme='paper'] .pgroup .note:focus {
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px #111110;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid #111110;
+}
+
+/* 票根脚注 */
+:root[data-theme='paper'] .ticket-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 /* 未勾的方框在纸上要能看清 */
@@ -402,30 +578,6 @@ li {
 :root[data-theme='paper'] .day.is-partial,
 :root[data-theme='paper'] .cell.is-partial {
   box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.26);
-}
-
-/* 行程页时段编号 01–05，等宽字，编辑体的目录感 */
-:root[data-theme='paper'] .pgroup-index {
-  display: inline-block;
-  margin-right: 2px;
-  color: var(--text-3);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-}
-
-:root[data-theme='paper'] .pgroup-dot {
-  display: none;
-}
-
-:root[data-theme='paper'] .pgroup-title {
-  letter-spacing: -0.02em;
-}
-
-:root[data-theme='paper'] .pgroup-time {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: -0.02em;
 }
 
 /* 主按钮：纯黑块 + 纸上白字，圆角收到 14 */
