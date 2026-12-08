@@ -1223,9 +1223,13 @@ li {
 }
 
 /* 弹窗里的其余横线同样统一成虚线 */
-:root[data-theme='paper'] .theme-row,
-:root[data-theme='paper'] .detail-overall {
+:root[data-theme='paper'] .theme-row {
   border-bottom: 1px dashed rgba(17, 17, 16, 0.18);
+}
+
+/* 记录详情的进度条下面不再画分隔线，直接接票根 */
+:root[data-theme='paper'] .detail-overall {
+  border-bottom: 0;
 }
 
 :root[data-theme='paper'] .theme-row:last-child {
