@@ -1452,13 +1452,34 @@ li {
   position: relative;
 }
 
-/* 入口只露按钮，贴在该段右上角；纸刊才用的编号与时间在这里不出现 */
+/* 入口只露按钮，落在标题行的右端内侧；纸刊才用的编号与时间在这里不出现 */
 :root:not([data-theme='paper']) .ticket-bar {
   position: absolute;
-  top: 10px;
-  right: 0;
+  top: 20px;
+  right: 12px;
   display: block;
   z-index: 2;
+}
+
+:root[data-theme='yahai'] .ticket-bar {
+  top: 18px;
+  right: 16px;
+}
+
+/* 时段卡头部：标题与时间占第一行，项目多了整行落到第二行，
+   按钮在右上角永远有自己的一块地方，不再压住第三项 */
+:root:not([data-theme='paper']) .pgroup:not(.is-bare) .pgroup-head {
+  row-gap: 8px;
+}
+
+:root:not([data-theme='paper']) .pgroup:not(.is-bare) .pgroup-inline {
+  flex-wrap: wrap;
+  column-gap: 18px;
+  row-gap: 8px;
+}
+
+:root:not([data-theme='paper']) .pgroup:not(.is-bare) .pgroup-head:has(.inline-check + .inline-check) .pgroup-inline {
+  flex: 1 0 100%;
 }
 
 :root:not([data-theme='paper']) .ticket-code,
