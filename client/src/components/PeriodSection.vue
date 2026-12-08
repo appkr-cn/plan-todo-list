@@ -7,6 +7,7 @@ const props = defineProps({
   index: { type: Number, default: 0 },
   readonly: { type: Boolean, default: false },
   lockItems: { type: Boolean, default: false },
+  locked: { type: Boolean, default: false },
   placeholder: { type: Boolean, default: false },
 });
 
@@ -35,6 +36,7 @@ let pendingTimer;
 let undoTimer;
 
 function onVoidClick(period) {
+  if (props.locked) return;
   if (period.voided) {
     if (undoingId.value || pendingId.value) return;
     undoingId.value = period.id;
@@ -83,9 +85,10 @@ onBeforeUnmount(() => {
             'is-undo': period.voided,
             'is-pending': pendingId === period.id,
             'is-restoring': undoingId === period.id,
+            'is-locked': locked,
           }"
           type="button"
-          :disabled="(pendingId && pendingId === period.id) || (undoingId && undoingId === period.id)"
+          :disabled="locked || (pendingId && pendingId === period.id) || (undoingId && undoingId === period.id)"
           @click="onVoidClick(period)"
         >
           <span class="ticket-void-text">{{ period.voided ? 'UNDO' : 'VOID' }}</span>

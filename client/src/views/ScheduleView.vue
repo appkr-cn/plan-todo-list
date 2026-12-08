@@ -25,6 +25,10 @@ const percent = computed(() =>
 );
 const remaining = computed(() => progress.value.total - progress.value.done);
 const archived = computed(() => schedule.value?.status === 'done');
+// 全部做完（或已归档）之后不再允许逐段作废
+const sealed = computed(
+  () => archived.value || (progress.value.total > 0 && progress.value.done >= progress.value.total)
+);
 const allVoided = computed(
   () => !!schedule.value?.periods.length && schedule.value.periods.every((p) => p.voided)
 );
@@ -182,6 +186,7 @@ onBeforeUnmount(() => {
             :period="period"
             :index="i + 1"
             :lock-items="archived"
+            :locked="sealed"
             :placeholder="!!period.placeholder"
             @toggle="onToggle"
             @note="onNote"
