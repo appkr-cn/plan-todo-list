@@ -7,7 +7,7 @@ import './styles/base.css';
 
 // 挂载前先套用主题，避免首帧闪白；其余旧值一律回落便当格
 const savedTheme = localStorage.getItem('ptl.theme');
-const theme = ['dark', 'yahai', 'paper'].includes(savedTheme) ? savedTheme : 'bento';
+const theme = ['yahai', 'paper'].includes(savedTheme) ? savedTheme : 'bento';
 
 document.documentElement.dataset.theme = theme;
 if (theme !== savedTheme) {

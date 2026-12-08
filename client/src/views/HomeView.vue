@@ -17,13 +17,12 @@ const replaceTarget = ref(null);
 
 const themes = [
   { key: 'bento', label: '便当格' },
-  { key: 'dark', label: '暗黑' },
   { key: 'yahai', label: '雅黑' },
   { key: 'paper', label: '纸刊' },
 ];
 
 const themeIcon = computed(
-  () => ({ bento: 'grid', dark: 'moon', yahai: 'layers', paper: 'file' })[store.theme] || 'grid'
+  () => ({ bento: 'grid', yahai: 'layers', paper: 'file' })[store.theme] || 'grid'
 );
 
 function pickTheme(key) {
@@ -261,11 +260,6 @@ function onCreated() {
 .swatch-bento {
   background: #ffffff;
   box-shadow: inset 0 0 0 1.5px #2563eb;
-}
-
-.swatch-dark {
-  background: #17171a;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 10px -10px 14px -6px #7c85f0;
 }
 
 .swatch-yahai {

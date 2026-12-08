@@ -179,7 +179,6 @@ li {
   animation: sk-sweep 1.15s ease-in-out infinite;
 }
 
-:root[data-theme='dark'] .sk::after,
 :root[data-theme='yahai'] .sk::after {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
 }
@@ -208,9 +207,8 @@ li {
   }
 }
 
-/* 便当格是默认形态，暗黑与雅黑沿用同一套结构，只换配色；纸刊同样是这套骨架 */
+/* 便当格是默认形态，雅黑沿用同一套结构，只换配色；纸刊同样是这套骨架 */
 :root[data-theme='bento'] .month,
-:root[data-theme='dark'] .month,
 :root[data-theme='yahai'] .month,
 :root[data-theme='paper'] .month {
   padding: var(--sp-5);
@@ -219,7 +217,6 @@ li {
 }
 
 :root[data-theme='bento'] .group,
-:root[data-theme='dark'] .group,
 :root[data-theme='yahai'] .group,
 :root[data-theme='paper'] .group {
   padding: 0 var(--sp-4);
@@ -230,7 +227,6 @@ li {
 
 /* 卡片已经包住分组，首尾那两条分隔线去掉，免得卡内多出两道横线 */
 :root[data-theme='bento'] .group > *:last-child,
-:root[data-theme='dark'] .group > *:last-child,
 :root[data-theme='yahai'] .group > *:last-child,
 :root[data-theme='paper'] .group > *:last-child {
   border-bottom: 0;
@@ -243,16 +239,7 @@ li {
   box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 26px -18px rgba(17, 24, 39, 0.28);
 }
 
-/* 深底上看不见浅色投影，暗黑换成更深的一层，形态保持不变 */
-:root[data-theme='dark'] .item-card,
-:root[data-theme='dark'] .chip,
-:root[data-theme='dark'] .month,
-:root[data-theme='dark'] .group {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 12px 28px -18px rgba(0, 0, 0, 0.9);
-}
-
 :root[data-theme='bento'] .pgroup .note,
-:root[data-theme='dark'] .pgroup .note,
 :root[data-theme='yahai'] .pgroup .note {
   background: var(--bg-card);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -263,31 +250,15 @@ li {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-:root[data-theme='dark'] .pgroup .note:focus {
-  background: var(--bg-soft);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
 :root[data-theme='yahai'] .pgroup .note:focus {
   background: var(--bg-soft);
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-/* 主按钮：便当格深底白字，暗黑反相浅底深字 */
+/* 主按钮：便当格深底白字，雅黑走绿色强调 */
 :root[data-theme='bento'] .btn-primary {
   background: #111827;
   color: #ffffff;
-}
-
-:root[data-theme='dark'] .btn-primary,
-:root[data-theme='dark'] .create-bar {
-  background: #f4f4f6;
-  color: #0d0d0f;
-}
-
-:root[data-theme='dark'] .btn-ghost {
-  background: var(--bg-soft);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* 雅黑：卡片带 1px 细边，比纯投影更「实」，贴近深色清单的卡片语言 */
