@@ -374,12 +374,44 @@ li {
 
 :root[data-theme='paper'] .pgroup {
   position: relative;
+  isolation: isolate;
   margin-bottom: 12px;
   padding: 12px 18px 8px;
   border-bottom: 0;
   border-radius: 20px;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 卡面单独铺在一层上，靠 mask 在顶部中央挖一个真缺口（透出页面底色） */
+:root[data-theme='paper'] .pgroup::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 20px;
   background: var(--bg-card);
-  box-shadow: inset 0 0 0 1px var(--line-strong), 0 16px 26px -24px rgba(17, 17, 16, 0.8);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  -webkit-mask-image: radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
+  mask-image: radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
+  pointer-events: none;
+}
+
+/* 缺口边缘那道弧线，内部完全透明 */
+:root[data-theme='paper'] .pgroup::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 30px;
+  height: 15px;
+  transform: translateX(-50%);
+  border-radius: 0 0 15px 15px;
+  border: 1px solid var(--line-strong);
+  border-top: 0;
+  background: transparent;
+  pointer-events: none;
 }
 
 /* 左右两排打孔：页面底色的半圆压在卡边上，把描边「咬」断 */
@@ -400,21 +432,6 @@ li {
 
 :root[data-theme='paper'] .pgroup:last-child {
   margin-bottom: 0;
-}
-
-/* 顶部中间的半圆缺口：只留一圈弧线，内部与卡面同色，不填灰 */
-:root[data-theme='paper'] .pgroup::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 30px;
-  height: 15px;
-  transform: translateX(-50%);
-  border-radius: 0 0 15px 15px;
-  background: var(--bg-card);
-  border: 1px solid var(--line-strong);
-  border-top: 0;
 }
 
 /* 票根首行：编号 / 英文时段 · 起止时间 · 状态戳 */
@@ -795,10 +812,19 @@ li {
   position: relative;
 }
 
-/* 顶部中央凹口：填卡面同色 + 一道弧线，和日程页票根一致 */
+/* 顶部中央凹口：卡面用 mask 挖成真缺口，透出页面底色，只留一道弧线 */
+:root[data-theme='paper'] .month,
+:root[data-theme='paper'] .group,
+:root[data-theme='paper'] .period-edit,
+:root[data-theme='paper'] .sheet {
+  -webkit-mask-image: radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
+  mask-image: radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
+}
+
 :root[data-theme='paper'] .month::before,
 :root[data-theme='paper'] .group::before,
-:root[data-theme='paper'] .period-edit::before {
+:root[data-theme='paper'] .period-edit::before,
+:root[data-theme='paper'] .sheet::before {
   content: '';
   position: absolute;
   top: 0;
@@ -808,9 +834,10 @@ li {
   height: 15px;
   transform: translateX(-50%);
   border-radius: 0 0 15px 15px;
-  background: var(--bg-card);
   border: 1px solid var(--line-strong);
   border-top: 0;
+  background: transparent;
+  pointer-events: none;
 }
 
 /* 底部虚线 + 等宽脚标 */
@@ -1022,26 +1049,12 @@ li {
   width: 78px;
 }
 
-/* 弹窗：顶部凹口 + 标题前一枚等宽小标 + 头尾两道虚线 */
+/* 弹窗：顶部凹口（见上面统一的 mask 规则）+ 标题前一枚等宽小标 + 头尾两道虚线 */
 :root[data-theme='paper'] .sheet {
   position: relative;
   background: var(--bg-card);
   border-radius: 24px 24px 0 0;
-}
-
-:root[data-theme='paper'] .sheet::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: 30px;
-  height: 15px;
-  transform: translateX(-50%);
-  border-radius: 0 0 15px 15px;
-  background: var(--bg-card);
-  border: 1px solid var(--line-strong);
-  border-top: 0;
+  box-shadow: none;
 }
 
 :root[data-theme='paper'] .sheet-head {
