@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app';
+import AnimatedNumber from '../components/AnimatedNumber.vue';
 import Icon from '../components/Icon.vue';
 import SheetModal from '../components/SheetModal.vue';
 import CreateScheduleSheet from '../components/CreateScheduleSheet.vue';
@@ -98,6 +99,100 @@ const month = computed(() => {
 function onCreated() {
   router.push('/schedule');
 }
+
+/* ---------- 日历下方：连续打卡 / 近 4 周 / 今天还没做 ---------- */
+
+onMounted(() => {
+  if (!store.records.length) store.loadRecords().catch(() => {});
+});
+
+function shiftDay(date, delta) {
+  const d = parseDate(date);
+  d.setDate(d.getDate() + delta);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const recordMap = computed(() => Object.fromEntries(store.records.map((r) => [r.date, r])));
+
+// 某天的完成情况：今天取实时日程，历史取归档记录，没有日程返回 null
+function dayProgress(date) {
+  if (date === store.today) {
+    const s = store.todaySchedule;
+    return s ? { done: s.progress.done, total: s.progress.total } : null;
+  }
+  const r = recordMap.value[date];
+  return r ? { done: r.progress.done, total: r.progress.total } : null;
+}
+
+const recent = computed(() => {
+  if (!store.today) return [];
+  const out = [];
+  for (let i = 27; i >= 0; i -= 1) {
+    const date = shiftDay(store.today, -i);
+    const p = dayProgress(date);
+    const ratio = p && p.total ? p.done / p.total : 0;
+    const level = !p ? 'none' : p.done === 0 ? 'zero' : ratio >= 1 ? 'full' : 'part';
+    out.push({ date, level, isToday: date === store.today });
+  }
+  return out;
+});
+
+const streak = computed(() => {
+  if (!store.today) return { current: 0, best: 0 };
+  const has = (date) => {
+    const p = dayProgress(date);
+    return !!(p && p.done > 0);
+  };
+
+  let current = 0;
+  let cursor = has(store.today) ? store.today : shiftDay(store.today, -1);
+  while (has(cursor)) {
+    current += 1;
+    cursor = shiftDay(cursor, -1);
+  }
+
+  let best = current;
+  let run = 0;
+  let prev = null;
+  for (const date of Object.keys(recordMap.value).sort()) {
+    if (recordMap.value[date].progress.done > 0) {
+      run = prev && shiftDay(prev, 1) === date ? run + 1 : 1;
+      if (run > best) best = run;
+      prev = date;
+    } else {
+      run = 0;
+      prev = null;
+    }
+  }
+
+  return { current, best };
+});
+
+const week = computed(() => {
+  let done = 0;
+  let total = 0;
+  for (let i = 6; i >= 0; i -= 1) {
+    const p = dayProgress(shiftDay(store.today, -i));
+    if (p) {
+      done += p.done;
+      total += p.total;
+    }
+  }
+  return { done, total };
+});
+
+const recentTotal = computed(() => {
+  let done = 0;
+  let total = 0;
+  for (const d of recent.value) {
+    const p = dayProgress(d.date);
+    if (p) {
+      done += p.done;
+      total += p.total;
+    }
+  }
+  return { done, total };
+});
 </script>
 
 <template>
@@ -171,6 +266,27 @@ function onCreated() {
           >
             <template v-if="!c.blank">{{ c.day }}</template>
           </div>
+        </div>
+      </section>
+
+      <section v-if="recent.length" class="insight streak-card">
+        <header class="insight-head">
+          <span class="insight-kicker">STREAK</span>
+          <span class="insight-title">连续打卡</span>
+        </header>
+
+        <div class="streak-row">
+          <span class="streak-num"><AnimatedNumber :value="streak.current" /></span>
+          <span class="streak-unit">天</span>
+          <span class="streak-best">最长 {{ streak.best }} 天 · 本周 {{ week.done }}/{{ week.total }}</span>
+        </div>
+
+        <div class="heat" aria-label="近 4 周完成情况">
+          <span v-for="d in recent" :key="d.date" class="heat-cell" :class="`lv-${d.level}`" />
+        </div>
+        <div class="heat-foot">
+          <span>近 28 天</span>
+          <span>{{ recentTotal.done }} / {{ recentTotal.total }} 项</span>
         </div>
       </section>
     </template>
@@ -502,5 +618,144 @@ function onCreated() {
 
 .day.is-done.is-today {
   color: #fff;
+}
+
+/* ---------- 日历下方：连续打卡 / 近 4 周 / 今天还没做 ---------- */
+
+.insight {
+  margin-top: var(--sp-8);
+}
+
+/* 晨白 / 夜墨：概览和待办都用卡收住，和月历卡同一套语言 */
+:root:not([data-theme='paper']) .streak-card {
+  padding: 18px 20px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+}
+
+.insight-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: var(--sp-3);
+}
+
+.insight-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+
+.insight-title {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-2);
+}
+
+.streak-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.streak-num {
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-unit {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.streak-best {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+
+.heat {
+  display: grid;
+  grid-template-columns: repeat(28, minmax(0, 1fr));
+  gap: 4px;
+  height: 16px;
+  margin-top: var(--sp-5);
+}
+
+.heat-cell {
+  border-radius: 2px;
+}
+
+.lv-none {
+  background: var(--bg-soft);
+}
+
+.lv-zero {
+  background: var(--line-strong);
+}
+
+.lv-part {
+  background: color-mix(in srgb, var(--accent) 42%, var(--bg-card));
+}
+
+.lv-full {
+  background: var(--accent);
+}
+
+.heat-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+/* 夜墨：没排日程的日子要几乎沉进卡里，只留一道槽 */
+:root[data-theme='yahai'] .lv-none {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+/* 纸刊：细线分节、方角、墨色描边 */
+:root[data-theme='paper'] .insight {
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line-strong);
+}
+
+:root[data-theme='paper'] .insight-kicker {
+  letter-spacing: 0.18em;
+}
+
+:root[data-theme='paper'] .streak-num {
+  font-weight: 500;
+}
+
+:root[data-theme='paper'] .streak-best {
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme='paper'] .heat-cell {
+  border-radius: 0;
+}
+
+:root[data-theme='paper'] .lv-none {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:root[data-theme='paper'] .lv-zero {
+  background: var(--line-strong);
+}
+
+:root[data-theme='paper'] .lv-full {
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.45);
 }
 </style>
