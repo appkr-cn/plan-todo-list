@@ -220,6 +220,8 @@ onBeforeUnmount(() => {
   display: flex;
   flex: 1 1 auto;
   align-items: center;
+  /* 整行在头部行盒里居中：勾选框的中心和时段名对齐，不再跟着 13px 小字的基线往下掉 */
+  align-self: center;
   justify-content: flex-start;
   gap: 12px;
   min-width: 0;
