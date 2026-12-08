@@ -293,8 +293,8 @@ function onCreated() {
   width: 100%;
   height: 56px;
   border-radius: var(--r-md);
-  background: var(--text);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 15px;
   font-weight: 500;
   transition: transform 0.16s var(--ease), opacity 0.16s var(--ease);
@@ -402,8 +402,8 @@ function onCreated() {
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--bg-sink);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
   cursor: pointer;
   transition: color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.14s var(--ease);
 }
@@ -414,7 +414,7 @@ function onCreated() {
 
 .status-go.is-done {
   color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--bg-sink);
 }
 
 /* 月视图 */

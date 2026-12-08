@@ -15,6 +15,7 @@
   --accent: #2563eb;
   --accent-soft: #e8effd;
   --accent-ink: #1d4ed8;
+  --on-accent: #ffffff;
 
   /* 状态 */
   --state-empty: #f2f2f4;
@@ -70,6 +71,7 @@
   --accent: #3dd68c;
   --accent-soft: rgba(61, 214, 140, 0.16);
   --accent-ink: #8ff0bf;
+  --on-accent: #08120c;
 
   --state-empty: #1d1d20;
   --state-todo: #1b1b1e;
@@ -103,6 +105,7 @@
   --accent: #d8f24b;
   --accent-soft: #eef7c4;
   --accent-ink: #1c2400;
+  --on-accent: #111110;
 
   --state-empty: #efeee4;
   --state-todo: #fcfcf7;
