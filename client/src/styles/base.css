@@ -1478,7 +1478,9 @@ li {
   row-gap: 8px;
 }
 
-:root:not([data-theme='paper']) .pgroup:not(.is-bare) .pgroup-head:has(.inline-check + .inline-check) .pgroup-inline {
+/* 分层：标题行只放时段名、时间与右上按钮，项目整行落到第二行；
+   空段没有项目，「未安排」仍跟在时间后面，不额外占一行 */
+:root:not([data-theme='paper']) .pgroup:not(.is-bare) .pgroup-inline {
   flex: 1 0 100%;
 }
 
