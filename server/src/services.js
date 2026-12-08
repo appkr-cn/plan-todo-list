@@ -332,6 +332,53 @@ export function setAllVoid(scheduleId, voided) {
   return getScheduleById(scheduleId);
 }
 
+/** 重排某个作废时段：用新的项目清单覆盖，作废状态一并清掉 */
+export function replacePeriodItems(scheduleId, periodId, itemKeys = []) {
+  const sched = db.prepare('SELECT * FROM schedules WHERE id = ?').get(scheduleId);
+  if (!sched) throw new HttpError(404, '日程不存在');
+  if (sched.status === 'done') throw new HttpError(409, '已归档的日程不能再改');
+
+  const row = db
+    .prepare('SELECT * FROM schedule_periods WHERE id = ? AND schedule_id = ?')
+    .get(periodId, scheduleId);
+  if (!row) throw new HttpError(404, '时段不存在');
+
+  const period = getPeriods().find((p) => p.periodKey === row.period_key);
+  const want = Array.isArray(itemKeys) ? itemKeys : [];
+  const picked = (period?.items || []).filter((i) => want.includes(i.key)).slice(0, 3);
+  if (!picked.length) throw new HttpError(400, '至少选一个项目');
+
+  const tx = db.transaction(() => {
+    db.prepare('DELETE FROM schedule_items WHERE schedule_period_id = ?').run(periodId);
+    picked.forEach((it, i) => {
+      db.prepare(
+        'INSERT INTO schedule_items (id, schedule_period_id, item_key, label, done, sort) VALUES (?,?,?,?,0,?)'
+      ).run(newId(), periodId, it.key, it.label, i);
+    });
+    db.prepare("UPDATE schedule_periods SET voided = 0, voided_at = NULL, note = '' WHERE id = ?").run(periodId);
+    db.prepare('UPDATE schedules SET updated_at = ? WHERE id = ?').run(nowISO(), scheduleId);
+  });
+  tx();
+  return getScheduleById(scheduleId);
+}
+
+/** 清场：删掉这份未归档的日程（全部作废后由前端触发） */
+export function deleteSchedule(id) {
+  const row = db.prepare('SELECT * FROM schedules WHERE id = ?').get(id);
+  if (!row) throw new HttpError(404, '日程不存在');
+  if (row.status === 'done') throw new HttpError(409, '已归档的日程不能删除');
+
+  const tx = db.transaction(() => {
+    db.prepare(
+      'DELETE FROM schedule_items WHERE schedule_period_id IN (SELECT id FROM schedule_periods WHERE schedule_id = ?)'
+    ).run(id);
+    db.prepare('DELETE FROM schedule_periods WHERE schedule_id = ?').run(id);
+    db.prepare('DELETE FROM schedules WHERE id = ?').run(id);
+  });
+  tx();
+  return { ok: true, id };
+}
+
 export function archiveSchedule(id, mode = 'manual') {
   const row = db.prepare('SELECT * FROM schedules WHERE id = ?').get(id);
   if (!row) throw new HttpError(404, '日程不存在');

@@ -5,12 +5,15 @@ import { useAppStore } from '../stores/app';
 import Icon from '../components/Icon.vue';
 import SheetModal from '../components/SheetModal.vue';
 import CreateScheduleSheet from '../components/CreateScheduleSheet.vue';
+import ReplacePeriodSheet from '../components/ReplacePeriodSheet.vue';
 import { dateLabel, parseDate } from '../utils/date';
 
 const store = useAppStore();
 const router = useRouter();
 const creating = ref(false);
 const themeOpen = ref(false);
+const replacing = ref(false);
+const replaceTarget = ref(null);
 
 const themes = [
   { key: 'bento', label: '便当格' },
@@ -34,14 +37,25 @@ const allDone = computed(() => store.todaySchedule?.status === 'done');
 const blocks = computed(() => {
   const map = {};
   (store.todaySchedule?.periods || []).forEach((p) => {
-    map[p.periodKey] = p.status;
+    map[p.periodKey] = p;
   });
-  return store.periods.map((p) => ({
-    periodKey: p.periodKey,
-    name: p.name,
-    status: map[p.periodKey] || 'empty',
-  }));
+  return store.periods.map((p) => {
+    const live = map[p.periodKey] || null;
+    return {
+      periodKey: p.periodKey,
+      name: p.name,
+      status: live ? live.status : 'empty',
+      period: live,
+    };
+  });
 });
+
+// 只有被作废的那一格能点：点开重排这一段
+function onCell(b) {
+  if (b.status !== 'void' || !b.period) return;
+  replaceTarget.value = b.period;
+  replacing.value = true;
+}
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -100,16 +114,31 @@ function onCreated() {
         创建日程
       </button>
 
-      <button v-else class="status-bar" type="button" @click="router.push('/schedule')">
+      <div v-else class="status-bar">
         <span class="status-cells">
-          <span v-for="b in blocks" :key="b.periodKey" class="cell" :class="`is-${b.status}`">
+          <button
+            v-for="b in blocks"
+            :key="b.periodKey"
+            class="cell"
+            :class="`is-${b.status}`"
+            type="button"
+            :disabled="b.status !== 'void'"
+            :aria-label="b.status === 'void' ? `重排${b.name}` : b.name"
+            @click="onCell(b)"
+          >
             {{ b.name }}
-          </span>
+          </button>
         </span>
-        <span class="status-go" :class="{ 'is-done': allDone }">
+        <button
+          class="status-go"
+          :class="{ 'is-done': allDone }"
+          type="button"
+          aria-label="进入日程"
+          @click="router.push('/schedule')"
+        >
           <Icon name="play" :size="15" filled />
-        </span>
-      </button>
+        </button>
+      </div>
 
       <section class="month">
         <header class="month-head">
@@ -135,6 +164,7 @@ function onCreated() {
     </template>
 
     <CreateScheduleSheet v-model="creating" @created="onCreated" />
+    <ReplacePeriodSheet v-model="replacing" :period="replaceTarget" />
 
     <SheetModal v-model="themeOpen" title="色彩模式" @request-close="themeOpen = false">
       <div class="theme-list">
@@ -275,11 +305,6 @@ function onCreated() {
   width: 100%;
   padding: var(--sp-1);
   border-radius: var(--r-md);
-  transition: opacity 0.16s var(--ease);
-}
-
-.status-bar:active {
-  opacity: 0.7;
 }
 
 .status-cells {
@@ -295,11 +320,18 @@ function onCreated() {
   align-items: center;
   justify-content: center;
   height: 46px;
+  border: 0;
   border-radius: var(--r-sm);
+  font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.cell:disabled {
+  cursor: default;
+  color: inherit;
 }
 
 .cell.is-empty {
@@ -323,20 +355,42 @@ function onCreated() {
   color: #fff;
 }
 
+/* 作废的那一格：虚线框 + 淡斜纹 + 划线，可点重排 */
+.cell.is-void {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(17, 17, 16, 0.05) 0 1px,
+    transparent 1px 5px
+  );
+  color: var(--text-3);
+  border: 1px dashed var(--line-strong);
+  text-decoration: line-through;
+  text-decoration-color: rgba(17, 17, 16, 0.35);
+  cursor: pointer;
+}
+
+.cell.is-void:active {
+  background: var(--bg-soft);
+}
+
 .status-go {
   display: grid;
   place-items: center;
   flex: none;
   width: 32px;
   height: 32px;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
   background: var(--bg-sink);
   color: var(--text);
-  transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.14s var(--ease);
 }
 
-.status-bar:active .status-go {
-  background: var(--bg-sink);
+.status-go:active {
+  transform: scale(0.94);
 }
 
 .status-go.is-done {

@@ -98,6 +98,22 @@ app.patch(
   })
 );
 
+/* 重排某个作废时段：新的项目清单覆盖旧的 */
+app.patch(
+  '/api/schedules/:id/periods/:periodId/items',
+  wrap((req, res) => {
+    res.json(svc.replacePeriodItems(req.params.id, req.params.periodId, req.body?.itemKeys));
+  })
+);
+
+/* 全部作废后清场：删掉这份未归档日程 */
+app.delete(
+  '/api/schedules/:id',
+  wrap((req, res) => {
+    res.json(svc.deleteSchedule(req.params.id));
+  })
+);
+
 /* --------------------------------- 历史 --------------------------------- */
 app.get('/api/records', wrap((req, res) => res.json(svc.listRecords({ limit: req.query.limit }))));
 app.get('/api/records/:id', wrap((req, res) => res.json(svc.getScheduleById(req.params.id))));

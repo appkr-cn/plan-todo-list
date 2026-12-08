@@ -121,6 +121,19 @@ export const useAppStore = defineStore('app', {
       return schedule;
     },
 
+    async replacePeriod(scheduleId, periodId, itemKeys) {
+      const schedule = await api.replacePeriodItems(scheduleId, periodId, itemKeys);
+      if (this.todaySchedule?.id === scheduleId) this.todaySchedule = schedule;
+      await this.loadMonth();
+      return schedule;
+    },
+
+    async removeToday(scheduleId) {
+      await api.deleteSchedule(scheduleId);
+      if (this.todaySchedule?.id === scheduleId) this.todaySchedule = null;
+      await this.loadMonth();
+    },
+
     async loadRecords() {
       this.records = await api.getRecords();
     },

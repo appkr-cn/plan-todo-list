@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app';
 import PeriodSection from '../components/PeriodSection.vue';
@@ -41,6 +41,32 @@ function playShred() {
     shredding.value = false;
   }, 1750);
 }
+
+// 五段全作废：停 2 秒，把这份日程整份清掉，页面回到空态
+const purging = ref(false);
+let purgeTimer;
+
+watch(
+  allVoided,
+  (v) => {
+    clearTimeout(purgeTimer);
+    purging.value = false;
+    if (!v || archived.value || !schedule.value) return;
+
+    purging.value = true;
+    purgeTimer = setTimeout(async () => {
+      const id = schedule.value?.id;
+      purging.value = false;
+      if (!id) return;
+      try {
+        await store.removeToday(id);
+      } catch (e) {
+        flash(e.message || '清除失败');
+      }
+    }, 2000);
+  },
+  { immediate: true }
+);
 
 function flash(message) {
   toast.value = message;
@@ -115,6 +141,8 @@ async function doArchive() {
 
 onBeforeUnmount(() => {
   noteTimers.forEach((t) => clearTimeout(t));
+  clearTimeout(purgeTimer);
+  clearTimeout(shredTimer);
 });
 </script>
 
@@ -130,6 +158,11 @@ onBeforeUnmount(() => {
         <h1 class="page-title">日程</h1>
         <span class="page-meta">{{ dateLabel(store.today) }}</span>
       </header>
+
+      <div v-if="purging" class="purge-bar">
+        <span>整日已作废，两秒后清除这份日程</span>
+        <span class="purge-line" aria-hidden="true" />
+      </div>
 
       <div v-if="!schedule" class="empty">
         <p>今天还没有日程</p>
@@ -318,6 +351,36 @@ onBeforeUnmount(() => {
 
 .void-link.is-plain {
   border-bottom-color: var(--line);
+}
+
+/* 清场倒计时：页头下一行小字 + 一条两秒收完的细线 */
+.purge-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: -4px 0 14px;
+  color: var(--text-3);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+.purge-line {
+  display: block;
+  width: 112px;
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: left center;
+  animation: purge-line 2s linear forwards;
+}
+
+@keyframes purge-line {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .void-link.is-yes {
