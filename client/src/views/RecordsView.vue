@@ -8,6 +8,7 @@ import PeriodSection from '../components/PeriodSection.vue';
 import ProgressBar from '../components/ProgressBar.vue';
 import AnimatedNumber from '../components/AnimatedNumber.vue';
 import { dateLabel, shortDate, weekName } from '../utils/date';
+import { fillPeriods } from '../utils/periods';
 
 const store = useAppStore();
 
@@ -21,6 +22,9 @@ onMounted(() => {
 });
 
 const detailTitle = computed(() => (detail.value ? dateLabel(detail.value.date) : ''));
+
+// 记录详情也按模板补齐五段，当年缺的段显示为空票根
+const detailPeriods = computed(() => (detail.value ? fillPeriods(store.periods, detail.value.periods) : []));
 
 async function open(record) {
   detailOpen.value = true;
@@ -72,7 +76,14 @@ async function open(record) {
           <ProgressBar :done="detail.progress.done" :total="detail.progress.total" :height="4" />
         </div>
 
-        <PeriodSection v-for="(p, i) in detail.periods" :key="p.id" :period="p" :index="i + 1" readonly />
+        <PeriodSection
+          v-for="(p, i) in detailPeriods"
+          :key="p.id || p.periodKey"
+          :period="p"
+          :index="i + 1"
+          :placeholder="!!p.placeholder"
+          readonly
+        />
       </template>
     </SheetModal>
   </div>

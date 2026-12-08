@@ -37,6 +37,8 @@ export const api = {
   voidAll: (id, voided) => request(`/schedules/${id}/void`, { method: 'PATCH', body: { voided } }),
   replacePeriodItems: (id, periodId, itemKeys) =>
     request(`/schedules/${id}/periods/${periodId}/items`, { method: 'PATCH', body: { itemKeys } }),
+  fillPeriod: (id, periodKey, itemKeys) =>
+    request(`/schedules/${id}/periods/${periodKey}/fill`, { method: 'PUT', body: { itemKeys } }),
   deleteSchedule: (id) => request(`/schedules/${id}`, { method: 'DELETE' }),
 
   getRecords: () => request('/records'),

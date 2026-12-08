@@ -740,6 +740,28 @@ li {
   gap: 14px;
 }
 
+/* 空票根：不画撕口虚线，只留票面骨架和一行未安排 */
+:root[data-theme='paper'] .pgroup.is-blank .ticket-tear {
+  display: none;
+}
+
+:root[data-theme='paper'] .pgroup.is-blank {
+  padding-bottom: 26px;
+}
+
+/* 空票根里的「未安排」：等宽小字，像票面上的待填栏 */
+:root[data-theme='paper'] .pgroup-blank {
+  flex: 1 1 auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--text-3);
+}
+
+:root[data-theme='paper'] .pgroup-blank::before {
+  content: '— ';
+}
+
 :root[data-theme='paper'] .inline-check {
   gap: 8px;
   padding: 2px 0;

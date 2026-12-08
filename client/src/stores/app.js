@@ -128,6 +128,14 @@ export const useAppStore = defineStore('app', {
       return schedule;
     },
 
+    // 按 periodKey 补一段：空票根和作废段都走这条，库里缺段会自动建
+    async fillPeriod(scheduleId, periodKey, itemKeys) {
+      const schedule = await api.fillPeriod(scheduleId, periodKey, itemKeys);
+      if (this.todaySchedule?.id === scheduleId) this.todaySchedule = schedule;
+      await this.loadMonth();
+      return schedule;
+    },
+
     async removeToday(scheduleId) {
       await api.deleteSchedule(scheduleId);
       if (this.todaySchedule?.id === scheduleId) this.todaySchedule = null;

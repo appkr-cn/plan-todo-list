@@ -6,6 +6,7 @@ import PeriodSection from '../components/PeriodSection.vue';
 import VoidShredder from '../components/VoidShredder.vue';
 import AnimatedNumber from '../components/AnimatedNumber.vue';
 import { dateLabel } from '../utils/date';
+import { fillPeriods } from '../utils/periods';
 
 const store = useAppStore();
 const router = useRouter();
@@ -16,6 +17,8 @@ const busy = ref(false);
 const toast = ref('');
 
 const schedule = computed(() => store.todaySchedule);
+// 五个时段始终都在：库里缺的段补一张空票根，只做展示，补全入口在首页
+const viewPeriods = computed(() => fillPeriods(store.periods, schedule.value?.periods));
 const progress = computed(() => schedule.value?.progress || { done: 0, total: 0, status: 'empty' });
 const percent = computed(() =>
   progress.value.total ? Math.round((progress.value.done / progress.value.total) * 100) : 0
@@ -174,11 +177,12 @@ onBeforeUnmount(() => {
       <template v-else>
         <div class="periods">
           <PeriodSection
-            v-for="(period, i) in schedule.periods"
-            :key="period.id"
+            v-for="(period, i) in viewPeriods"
+            :key="period.id || period.periodKey"
             :period="period"
             :index="i + 1"
             :lock-items="archived"
+            :placeholder="!!period.placeholder"
             @toggle="onToggle"
             @note="onNote"
             @void="onVoid"

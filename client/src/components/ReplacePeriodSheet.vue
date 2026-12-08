@@ -17,6 +17,8 @@ const submitting = ref(false);
 const errMsg = ref('');
 
 const template = computed(() => store.periods.find((p) => p.periodKey === props.period?.periodKey));
+const isVoid = computed(() => !!props.period?.voided);
+const sheetTitle = computed(() => `${isVoid.value ? '重排' : '补上'} ${props.period?.name || '时段'}`);
 
 watch(
   () => props.modelValue,
@@ -39,11 +41,12 @@ async function submit() {
   submitting.value = true;
   errMsg.value = '';
   try {
-    await store.replacePeriod(store.todaySchedule.id, props.period.id, picked.value);
+    // 按 periodKey 补：空段会补建，作废段会换掉项目并解除作废
+    await store.fillPeriod(store.todaySchedule.id, props.period.periodKey, picked.value);
     emit('update:modelValue', false);
     emit('replaced');
   } catch (e) {
-    errMsg.value = e.message || '重排失败';
+    errMsg.value = e.message || '补全失败';
   } finally {
     submitting.value = false;
   }
@@ -57,7 +60,7 @@ function close() {
 <template>
   <SheetModal
     :model-value="modelValue"
-    :title="period ? `重排 ${period.name}` : '重排时段'"
+    :title="sheetTitle"
     @request-close="close"
     @update:model-value="$emit('update:modelValue', $event)"
   >
@@ -67,7 +70,9 @@ function close() {
         <span class="rp-time">{{ period?.start }} – {{ period?.end }}</span>
       </header>
 
-      <p class="rp-tip">这一段已作废，选好项目会替换掉它并恢复正常。</p>
+      <p class="rp-tip">
+        {{ isVoid ? '这一段已作废，选好项目会替换掉它并恢复正常。' : '这一天这一段还空着，选好项目就补进去。' }}
+      </p>
 
       <div v-if="template?.items.length" class="rp-chips">
         <ItemChip
@@ -86,7 +91,7 @@ function close() {
 
     <template #footer>
       <button class="btn btn-primary btn-block" type="button" :disabled="!picked.length || submitting" @click="submit">
-        {{ submitting ? '重排中…' : '替换这一段' }}
+        {{ submitting ? '写入中…' : isVoid ? '替换这一段' : '补上这一段' }}
       </button>
     </template>
   </SheetModal>

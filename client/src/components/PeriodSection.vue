@@ -7,6 +7,7 @@ const props = defineProps({
   index: { type: Number, default: 0 },
   readonly: { type: Boolean, default: false },
   lockItems: { type: Boolean, default: false },
+  placeholder: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['toggle', 'note', 'void', 'void-start']);
@@ -59,10 +60,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="pgroup" :class="[period.voided ? 'is-void' : `is-${period.status}`, { 'is-bare': bare }]">
+  <section
+    class="pgroup"
+    :class="[period.voided ? 'is-void' : `is-${period.status}`, { 'is-bare': bare || placeholder, 'is-blank': placeholder }]"
+  >
     <span class="ticket-perf" aria-hidden="true" />
-    <span v-if="pendingId === period.id" class="void-progress" aria-hidden="true" />
-    <span v-if="undoingId === period.id" class="void-progress is-restore" aria-hidden="true" />
+    <span v-if="pendingId && pendingId === period.id" class="void-progress" aria-hidden="true" />
+    <span v-if="undoingId && undoingId === period.id" class="void-progress is-restore" aria-hidden="true" />
     <span v-if="period.voided" class="void-stamp" :class="{ 'is-lifting': undoingId === period.id }" aria-hidden="true">VOID</span>
 
     <div class="ticket-bar">
@@ -73,7 +77,7 @@ onBeforeUnmount(() => {
         <span class="ticket-time">{{ period.start }} – {{ period.end }}</span>
         <span v-if="readonly" class="ticket-stamp" :class="`is-${period.status}`">{{ stamp }}</span>
         <button
-          v-if="!readonly"
+          v-if="!readonly && !placeholder"
           class="ticket-void"
           :class="{
             'is-undo': period.voided,
@@ -81,7 +85,7 @@ onBeforeUnmount(() => {
             'is-restoring': undoingId === period.id,
           }"
           type="button"
-          :disabled="pendingId === period.id || undoingId === period.id"
+          :disabled="(pendingId && pendingId === period.id) || (undoingId && undoingId === period.id)"
           @click="onVoidClick(period)"
         >
           <span class="ticket-void-text">{{ period.voided ? 'UNDO' : 'VOID' }}</span>
@@ -97,7 +101,7 @@ onBeforeUnmount(() => {
       </span>
       <span class="pgroup-time">{{ period.start }} – {{ period.end }}</span>
 
-      <ul class="pgroup-inline">
+      <ul v-if="visibleItems.length" class="pgroup-inline">
         <li
           v-for="item in visibleItems"
           :key="item.id"
@@ -111,12 +115,13 @@ onBeforeUnmount(() => {
           <span class="inline-label">{{ item.label }}</span>
         </li>
       </ul>
+      <span v-else class="pgroup-blank">未安排</span>
     </header>
 
     <div class="ticket-tear" aria-hidden="true" />
 
     <textarea
-      v-if="!readonly"
+      v-if="!readonly && !placeholder"
       class="note"
       rows="1"
       :value="period.note"
@@ -192,6 +197,14 @@ onBeforeUnmount(() => {
   color: var(--text-3);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+/* 空票根里的占位字：这一天这一段还没排项目 */
+.pgroup-blank {
+  flex: 1 1 auto;
+  color: var(--text-3);
+  font-size: 13px;
+  letter-spacing: 0.02em;
 }
 
 .pgroup-inline {

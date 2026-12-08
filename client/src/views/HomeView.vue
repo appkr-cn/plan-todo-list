@@ -45,14 +45,27 @@ const blocks = computed(() => {
       periodKey: p.periodKey,
       name: p.name,
       status: live ? live.status : 'empty',
-      period: live,
+      // 缺失的段也带上模板信息，点开补全时弹窗要用
+      period:
+        live || {
+          id: null,
+          periodKey: p.periodKey,
+          name: p.name,
+          start: p.start,
+          end: p.end,
+          items: [],
+          voided: false,
+          placeholder: true,
+        },
     };
   });
 });
 
-// 只有被作废的那一格能点：点开重排这一段
+// 作废的、以及当天没排上的时段都能点开补：点开重排/补上这一段
 function onCell(b) {
-  if (b.status !== 'void' || !b.period) return;
+  if (store.todaySchedule?.status === 'done') return;
+  if (b.status !== 'void' && b.status !== 'empty') return;
+  if (!b.period) return;
   replaceTarget.value = b.period;
   replacing.value = true;
 }
@@ -122,8 +135,8 @@ function onCreated() {
             class="cell"
             :class="`is-${b.status}`"
             type="button"
-            :disabled="b.status !== 'void'"
-            :aria-label="b.status === 'void' ? `重排${b.name}` : b.name"
+            :disabled="!((b.status === 'void' || b.status === 'empty') && !allDone)"
+            :aria-label="b.status === 'void' ? `重排${b.name}` : b.status === 'empty' ? `补上${b.name}` : b.name"
             @click="onCell(b)"
           >
             {{ b.name }}
@@ -337,6 +350,18 @@ function onCreated() {
 .cell.is-empty {
   background: var(--state-empty);
   color: var(--text-3);
+}
+
+/* 当天没排上的那一格：空框 + 可点，点开补项目 */
+.cell.is-empty:not(:disabled) {
+  background: transparent;
+  color: var(--text-3);
+  border: 1px dashed var(--line-strong);
+  cursor: pointer;
+}
+
+.cell.is-empty:not(:disabled):active {
+  background: var(--bg-soft);
 }
 
 .cell.is-todo {

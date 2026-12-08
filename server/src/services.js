@@ -244,10 +244,10 @@ export function createSchedule({ date, selections, source = 'user' }) {
     ).run(sid, date, 'active', group, source, ts, ts);
 
     let order = 0;
+    // 每个时段都建一段，没选项目的段留成空票根，保证数据里始终是完整的一天
     for (const p of periods) {
       const wanted = Array.isArray(selections?.[p.periodKey]) ? selections[p.periodKey] : [];
       const picked = p.items.filter((it) => wanted.includes(it.key)).slice(0, 3);
-      if (!picked.length) continue;
 
       const pid = newId();
       db.prepare(
@@ -356,6 +356,48 @@ export function replacePeriodItems(scheduleId, periodId, itemKeys = []) {
       ).run(newId(), periodId, it.key, it.label, i);
     });
     db.prepare("UPDATE schedule_periods SET voided = 0, voided_at = NULL, note = '' WHERE id = ?").run(periodId);
+    db.prepare('UPDATE schedules SET updated_at = ? WHERE id = ?').run(nowISO(), scheduleId);
+  });
+  tx();
+  return getScheduleById(scheduleId);
+}
+
+/** 按 periodKey 补全一段：库里没有这段就先建，有就把项目换掉并解除作废 */
+export function fillPeriodItems(scheduleId, periodKey, itemKeys = []) {
+  const sched = db.prepare('SELECT * FROM schedules WHERE id = ?').get(scheduleId);
+  if (!sched) throw new HttpError(404, '日程不存在');
+  if (sched.status === 'done') throw new HttpError(409, '已归档的日程不能再改');
+
+  const periods = getPeriods();
+  const period = periods.find((p) => p.periodKey === periodKey);
+  if (!period) throw new HttpError(404, '没有这个时段');
+
+  const want = Array.isArray(itemKeys) ? itemKeys : [];
+  const picked = period.items.filter((i) => want.includes(i.key)).slice(0, 3);
+  if (!picked.length) throw new HttpError(400, '至少选一个项目');
+
+  const row = db
+    .prepare('SELECT * FROM schedule_periods WHERE schedule_id = ? AND period_key = ?')
+    .get(scheduleId, periodKey);
+
+  const tx = db.transaction(() => {
+    let pid = row?.id;
+    if (!pid) {
+      pid = newId();
+      db.prepare(
+        `INSERT INTO schedule_periods
+           (id, schedule_id, period_key, group_tag, name, start_time, end_time, sort, note)
+         VALUES (?,?,?,?,?,?,?,?, '')`
+      ).run(pid, scheduleId, period.periodKey, sched.group_tag, period.name, period.start, period.end, period.sort);
+    } else {
+      db.prepare('DELETE FROM schedule_items WHERE schedule_period_id = ?').run(pid);
+    }
+    picked.forEach((it, i) => {
+      db.prepare(
+        'INSERT INTO schedule_items (id, schedule_period_id, item_key, label, done, sort) VALUES (?,?,?,?,0,?)'
+      ).run(newId(), pid, it.key, it.label, i);
+    });
+    db.prepare("UPDATE schedule_periods SET voided = 0, voided_at = NULL, note = '' WHERE id = ?").run(pid);
     db.prepare('UPDATE schedules SET updated_at = ? WHERE id = ?').run(nowISO(), scheduleId);
   });
   tx();

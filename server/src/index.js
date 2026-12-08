@@ -106,6 +106,14 @@ app.patch(
   })
 );
 
+/* 补全某个时段（含空段/作废段）：按 periodKey 定位，没有就建 */
+app.put(
+  '/api/schedules/:id/periods/:periodKey/fill',
+  wrap((req, res) => {
+    res.json(svc.fillPeriodItems(req.params.id, req.params.periodKey, req.body?.itemKeys));
+  })
+);
+
 /* 全部作废后清场：删掉这份未归档日程 */
 app.delete(
   '/api/schedules/:id',
