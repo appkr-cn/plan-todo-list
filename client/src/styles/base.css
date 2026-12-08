@@ -781,3 +781,407 @@ li {
 :root[data-theme='paper'] .row-label {
   letter-spacing: -0.01em;
 }
+
+/* ===== 纸刊：票根语言铺到全站 =====
+   月卡 / 状态条 / 记录行 / 设置卡 / 时段卡 / 项目卡 / 弹窗 / 导航，全部沿用
+   日程页票根的五件东西：顶部凹口、两侧打孔、虚线撕口、等宽小标、状态戳。 */
+
+:root[data-theme='paper'] .month,
+:root[data-theme='paper'] .group,
+:root[data-theme='paper'] .period-edit,
+:root[data-theme='paper'] .rec-row,
+:root[data-theme='paper'] .item-card,
+:root[data-theme='paper'] .status-bar {
+  position: relative;
+}
+
+/* 顶部中央凹口：填卡面同色 + 一道弧线，和日程页票根一致 */
+:root[data-theme='paper'] .month::before,
+:root[data-theme='paper'] .group::before,
+:root[data-theme='paper'] .period-edit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 30px;
+  height: 15px;
+  transform: translateX(-50%);
+  border-radius: 0 0 15px 15px;
+  background: var(--bg-card);
+  border: 1px solid var(--line-strong);
+  border-top: 0;
+}
+
+/* 底部虚线 + 等宽脚标 */
+:root[data-theme='paper'] .month::after,
+:root[data-theme='paper'] .group::after {
+  content: 'KEEP THIS MOMENT';
+  display: block;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(17, 17, 16, 0.22);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  text-align: right;
+}
+
+:root[data-theme='paper'] .month::after {
+  content: 'MONTH / OVERVIEW';
+}
+
+:root[data-theme='paper'] .group::after {
+  content: 'SETTINGS / PREFERENCES';
+}
+
+:root[data-theme='paper'] .group-actions::after {
+  content: 'SETTINGS / DATA';
+}
+
+/* 设置卡收成票根：圆角 20、内边距留出凹口的位置 */
+:root[data-theme='paper'] .group {
+  padding: 4px 16px 0;
+  border-radius: 20px;
+}
+
+/* 首页五个时段：整条做成一张迷你票根，右端换成状态戳 */
+:root[data-theme='paper'] .status-bar {
+  padding: 7px 10px 7px 12px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:root[data-theme='paper'] .status-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 3px at 3px 50%, var(--bg-page) 96%, transparent 100%),
+    radial-gradient(circle 3px at calc(100% - 3px) 50%, var(--bg-page) 96%, transparent 100%);
+}
+
+:root[data-theme='paper'] .status-go {
+  width: auto;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.45);
+  color: #111110;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+:root[data-theme='paper'] .status-go svg {
+  display: none;
+}
+
+:root[data-theme='paper'] .status-go::after {
+  content: 'OPEN';
+}
+
+:root[data-theme='paper'] .status-go.is-done {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.22);
+}
+
+:root[data-theme='paper'] .status-go.is-done::after {
+  content: 'DONE';
+}
+
+/* 创建日程：黑块前面加一枚等宽小标 */
+:root[data-theme='paper'] .create-bar::before {
+  content: 'CREATE /';
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+}
+
+/* 记录页：一天一张迷你票根，日期与时段块之间一条竖向撕线 */
+:root[data-theme='paper'] .rec-list {
+  border-top: 0;
+}
+
+:root[data-theme='paper'] .rec-row {
+  min-height: 56px;
+  margin-bottom: 8px;
+  padding: 9px 16px;
+  border-bottom: 0;
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:root[data-theme='paper'] .rec-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 3px at 3px 50%, var(--bg-page) 96%, transparent 100%),
+    radial-gradient(circle 3px at calc(100% - 3px) 50%, var(--bg-page) 96%, transparent 100%);
+}
+
+:root[data-theme='paper'] .rec-blocks {
+  padding-left: 14px;
+  border-left: 1px dashed rgba(17, 17, 16, 0.22);
+}
+
+:root[data-theme='paper'] .rec-day {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 时段管理：一个时段一张票根，右下的计数变成票根脚 */
+:root[data-theme='paper'] .period-edit,
+:root[data-theme='paper'] .period-edit:first-of-type {
+  margin-bottom: 10px;
+  padding: 14px 16px 10px;
+  border-top: 0;
+  border-bottom: 0;
+  border-radius: 20px;
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+:root[data-theme='paper'] .period-edit::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 3px at 3px 50%, var(--bg-page) 96%, transparent 100%),
+    radial-gradient(circle 3px at calc(100% - 3px) 50%, var(--bg-page) 96%, transparent 100%);
+  background-size: 100% 20px;
+  background-repeat: repeat-y;
+}
+
+:root[data-theme='paper'] .count {
+  margin-top: 10px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(17, 17, 16, 0.2);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+/* 项目管理：三列小票根，左右各一枚孔 */
+:root[data-theme='paper'] .item-card {
+  border-radius: 14px;
+}
+
+:root[data-theme='paper'] .item-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 2.5px at 2.5px 50%, var(--bg-page) 96%, transparent 100%),
+    radial-gradient(circle 2.5px at calc(100% - 2.5px) 50%, var(--bg-page) 96%, transparent 100%);
+}
+
+:root[data-theme='paper'] .item-key {
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* 票面书写区：时段名、时间、项目名改成虚线下划线，不再是灰底输入框 */
+:root[data-theme='paper'] .name-input,
+:root[data-theme='paper'] .time-input,
+:root[data-theme='paper'] .input {
+  height: 32px;
+  padding: 0 2px;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px dashed rgba(17, 17, 16, 0.3);
+}
+
+:root[data-theme='paper'] .name-input:focus,
+:root[data-theme='paper'] .time-input:focus,
+:root[data-theme='paper'] .input:focus {
+  background: transparent;
+  border-bottom: 1px solid #111110;
+}
+
+/* 时间输入框的原生小时钟在虚线下划线上很吵，收掉 */
+:root[data-theme='paper'] .time-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+:root[data-theme='paper'] .time-input {
+  width: 78px;
+}
+
+/* 弹窗：顶部凹口 + 标题前一枚等宽小标 + 头尾两道虚线 */
+:root[data-theme='paper'] .sheet {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: 24px 24px 0 0;
+}
+
+:root[data-theme='paper'] .sheet::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 30px;
+  height: 15px;
+  transform: translateX(-50%);
+  border-radius: 0 0 15px 15px;
+  background: var(--bg-card);
+  border: 1px solid var(--line-strong);
+  border-top: 0;
+}
+
+:root[data-theme='paper'] .sheet-head {
+  padding-top: 22px;
+  border-bottom: 1px dashed rgba(17, 17, 16, 0.18);
+}
+
+:root[data-theme='paper'] .sheet-title {
+  font-size: 16px;
+  letter-spacing: 0.01em;
+}
+
+:root[data-theme='paper'] .sheet-title::before {
+  content: 'TICKET / ';
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  vertical-align: 3px;
+}
+
+:root[data-theme='paper'] .sheet-foot {
+  background: var(--bg-card);
+  box-shadow: none;
+  border-top: 1px dashed rgba(17, 17, 16, 0.18);
+}
+
+/* 弹窗里的其余横线同样统一成虚线 */
+:root[data-theme='paper'] .theme-row,
+:root[data-theme='paper'] .detail-overall {
+  border-bottom: 1px dashed rgba(17, 17, 16, 0.18);
+}
+
+:root[data-theme='paper'] .theme-row:last-child {
+  border-bottom: 0;
+}
+
+/* 底部导航：顶部一条虚线撕口，激活项下面一道酸柠短横 */
+:root[data-theme='paper'] .tabbar {
+  background: rgba(250, 249, 243, 0.96);
+  box-shadow: none;
+  border-top: 1px dashed rgba(17, 17, 16, 0.2);
+}
+
+:root[data-theme='paper'] .tab.active .tab-label::after {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-left: 4px;
+  border-radius: 2px;
+  background: #111110;
+  box-shadow: 0 0 0 2px var(--accent);
+  vertical-align: 3px;
+}
+
+/* 设置卡内的行分隔也走虚线，和票根撕口同一套线 */
+:root[data-theme='paper'] .group .row {
+  border-bottom: 1px dashed rgba(17, 17, 16, 0.18);
+}
+
+:root[data-theme='paper'] .group > *:last-child {
+  border-bottom: 0;
+}
+
+/* 首页标题前一枚等宽小标 */
+:root[data-theme='paper'] .home-title::before {
+  content: 'TODAY /';
+  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  vertical-align: 5px;
+}
+
+/* 页头与子页头：标题下方一条虚线，像刊头压出来的裁切线 */
+:root[data-theme='paper'] .page-head,
+:root[data-theme='paper'] .sub-head {
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(17, 17, 16, 0.18);
+}
+
+:root[data-theme='paper'] .sub-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+:root[data-theme='paper'] .sub-action {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #111110;
+}
+
+/* 空状态也留一张虚线小票 */
+:root[data-theme='paper'] .empty {
+  padding: 26px 0;
+  border: 1px dashed rgba(17, 17, 16, 0.22);
+  border-radius: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+/* 创建日程面板：每个时段一段带编号的票面，段间用虚线撕开 */
+:root[data-theme='paper'] .picks {
+  counter-reset: pick;
+}
+
+:root[data-theme='paper'] .pick-group {
+  counter-increment: pick;
+  padding: 13px 0 12px;
+  border-bottom: 1px dashed rgba(17, 17, 16, 0.18);
+}
+
+:root[data-theme='paper'] .pick-group:last-of-type {
+  border-bottom: 0;
+}
+
+:root[data-theme='paper'] .pick-head::before {
+  content: counter(pick, decimal-leading-zero) ' /';
+  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+:root[data-theme='paper'] .pick-head {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+:root[data-theme='paper'] .pick-time {
+  margin-left: auto;
+}
+
+:root[data-theme='paper'] .pick-name {
+  font-size: 15px;
+  font-weight: 700;
+}
