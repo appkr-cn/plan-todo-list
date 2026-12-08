@@ -969,10 +969,9 @@ li {
   pointer-events: none;
 }
 
-/* 底部虚线 + 等宽脚标 */
-:root[data-theme='paper'] .month::after,
-:root[data-theme='paper'] .group::after {
-  content: 'KEEP THIS MOMENT';
+/* 底部虚线 + 等宽脚标（只留首页月卡） */
+:root[data-theme='paper'] .month::after {
+  content: 'MONTH / OVERVIEW';
   display: block;
   margin-top: 12px;
   padding-top: 8px;
@@ -985,21 +984,9 @@ li {
   text-align: right;
 }
 
-:root[data-theme='paper'] .month::after {
-  content: 'MONTH / OVERVIEW';
-}
-
-:root[data-theme='paper'] .group::after {
-  content: 'SETTINGS / PREFERENCES';
-}
-
-:root[data-theme='paper'] .group-actions::after {
-  content: 'SETTINGS / DATA';
-}
-
 /* 设置卡收成票根：圆角 20、内边距留出凹口的位置 */
 :root[data-theme='paper'] .group {
-  padding: 4px 16px 0;
+  padding: 4px 16px;
   border-radius: 20px;
 }
 
