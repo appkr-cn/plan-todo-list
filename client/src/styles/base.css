@@ -1442,3 +1442,105 @@ li {
   font-size: 15px;
   font-weight: 700;
 }
+
+/* ============================================================
+   作废功能：纸刊之外的主题共用同一套能力，只借用各自的主题变量，
+   不改它们原有的版式与视觉语言
+   ============================================================ */
+
+:root:not([data-theme='paper']) .pgroup {
+  position: relative;
+}
+
+/* 入口只露按钮，贴在该段右上角；纸刊才用的编号与时间在这里不出现 */
+:root:not([data-theme='paper']) .ticket-bar {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  display: block;
+  z-index: 2;
+}
+
+:root:not([data-theme='paper']) .ticket-code,
+:root:not([data-theme='paper']) .ticket-time,
+:root:not([data-theme='paper']) .ticket-tear,
+:root:not([data-theme='paper']) .ticket-perf,
+:root:not([data-theme='paper']) .void-stamp {
+  display: none;
+}
+
+:root:not([data-theme='paper']) .ticket-void {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: opacity 0.18s var(--ease);
+}
+
+:root:not([data-theme='paper']) .ticket-void.is-undo {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--danger);
+  color: var(--danger);
+}
+
+:root:not([data-theme='paper']) .ticket-void.is-pending {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:root:not([data-theme='paper']) .ticket-void.is-restoring {
+  opacity: 0.75;
+  cursor: default;
+}
+
+/* 只读详情不新增角标，作废与否由退灰与划线表达，各主题版式维持原样 */
+:root:not([data-theme='paper']) .ticket-stamp {
+  display: none;
+}
+
+/* 2 秒 / 1.5 秒两条节奏与纸刊一致，颜色换成各自的主题色 */
+:root:not([data-theme='paper']) .void-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--danger);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: void-progress 2s linear forwards;
+  pointer-events: none;
+}
+
+:root:not([data-theme='paper']) .void-progress.is-restore {
+  background: var(--accent);
+  transform: scaleX(1);
+  transform-origin: right center;
+  animation: void-restore 1.5s linear forwards;
+}
+
+/* 作废后的最小反馈：项目划掉、正文退成次级灰，版式不动 */
+:root:not([data-theme='paper']) .pgroup.is-void .pgroup-title,
+:root:not([data-theme='paper']) .pgroup.is-void .pgroup-time,
+:root:not([data-theme='paper']) .pgroup.is-void .note,
+:root:not([data-theme='paper']) .pgroup.is-void .inline-label {
+  color: var(--text-3);
+}
+
+:root:not([data-theme='paper']) .pgroup.is-void .inline-label {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--text-3) 70%, transparent);
+}
+
+:root:not([data-theme='paper']) .pgroup.is-void .inline-check {
+  cursor: default;
+}
