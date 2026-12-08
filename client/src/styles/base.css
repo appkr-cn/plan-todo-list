@@ -758,10 +758,6 @@ li {
   box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.28);
 }
 
-:root[data-theme='paper'] .status-bar {
-  padding: 0;
-}
-
 :root[data-theme='paper'] .status-go {
   background: #111110;
   color: var(--accent);
@@ -874,9 +870,11 @@ li {
   border-radius: 20px;
 }
 
-/* 首页五个时段：去掉外框，回到其他主题那样一条裸行，五个格子从左起排 */
+/* 首页五个时段：去掉外框，回到其他主题那样一条裸行，五个格子从左起排；
+   尺寸（行内留白 4 / 格子高 46 / 圆角 16 / 间隔 6）全部照便当格的值 */
 :root[data-theme='paper'] .status-bar {
-  padding: 0;
+  padding: 4px;
+  gap: 12px;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -884,20 +882,25 @@ li {
 
 :root[data-theme='paper'] .status-cells {
   flex: 0 1 auto;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
 :root[data-theme='paper'] .cell {
   flex: 0 0 auto;
+  height: 46px;
   padding: 0 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 :root[data-theme='paper'] .status-go {
   margin-left: auto;
   width: auto;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
   background: transparent;
   box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.45);
   color: #111110;
