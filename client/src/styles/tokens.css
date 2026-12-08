@@ -120,11 +120,11 @@
   --r-2xl: 24px;
 
   /* 纸刊正文走等宽：西文数字用 JetBrains Mono，中文由自托管的更纱等距黑体补字形，
-     更纱没有的字再落到全局安装的 OPPO Sans，不回到系统黑体 */
-  --font: 'JetBrains Mono', 'SarasaMonoCL-Regular', 'OPPO Sans 4.0', ui-monospace, 'PingFang SC',
-    'Microsoft YaHei', monospace;
-  --font-mono: 'JetBrains Mono', 'SarasaMonoCL-Regular', 'OPPO Sans 4.0', ui-monospace, 'Consolas',
+     更纱没有的字回落到系统黑体（苹方 / 微软雅黑） */
+  --font: 'JetBrains Mono', 'SarasaMonoCL-Regular', ui-monospace, 'PingFang SC', 'Microsoft YaHei',
     monospace;
+  --font-mono: 'JetBrains Mono', 'SarasaMonoCL-Regular', ui-monospace, 'Consolas', 'PingFang SC',
+    'Microsoft YaHei', monospace;
 
   --bg-sheet: #fcfcf7;
   --tab-bg: rgba(250, 249, 243, 0.94);

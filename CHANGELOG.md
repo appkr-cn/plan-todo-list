@@ -1,5 +1,12 @@
 # 变更记录
 
+## v1.22.1 — 2026-12-08
+
+### 调整
+
+- 移除 OPPO Sans：删掉 `client/public/fonts/oppo-sans/` 的 148 片字体（14.29MB）和 `index.html` 里的全局注册，`--font` / `--font-mono` 回到 `JetBrains Mono → SarasaMonoCL-Regular → ui-monospace → PingFang SC / Microsoft YaHei`。
+- 更纱子集没有的字现在由系统黑体（Windows 上就是微软雅黑）接管；常用字仍是更纱等宽，视觉没有变化。
+- 实测 OPPO 注册 face 数为 0、页面无任何 oppo 请求；dist 从 16.76MB 回到 2.47MB（字体只剩更纱的 2.26MB）。
 ## v1.22.0 — 2026-12-08
 
 ### 新增
