@@ -32,6 +32,9 @@ export const api = {
   createSchedule: (date, selections) => request('/schedules', { method: 'POST', body: { date, selections } }),
   patchSchedule: (id, payload) => request(`/schedules/${id}`, { method: 'PATCH', body: payload }),
   archiveSchedule: (id, mode = 'manual') => request(`/schedules/${id}/archive`, { method: 'POST', body: { mode } }),
+  voidPeriod: (id, periodId, voided) =>
+    request(`/schedules/${id}/periods/${periodId}/void`, { method: 'PATCH', body: { voided } }),
+  voidAll: (id, voided) => request(`/schedules/${id}/void`, { method: 'PATCH', body: { voided } }),
 
   getRecords: () => request('/records'),
   getRecord: (id) => request(`/records/${id}`),

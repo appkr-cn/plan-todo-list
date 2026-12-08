@@ -84,6 +84,15 @@ CREATE INDEX IF NOT EXISTS idx_schedule_items_p ON schedule_items(schedule_perio
 CREATE INDEX IF NOT EXISTS idx_schedules_date ON schedules(date);
 `);
 
+/* 作废：老库补列，票根可以单独作废，作废后不计入当日完成度 */
+const spCols = db.prepare('PRAGMA table_info(schedule_periods)').all().map((c) => c.name);
+if (!spCols.includes('voided')) {
+  db.exec('ALTER TABLE schedule_periods ADD COLUMN voided INTEGER NOT NULL DEFAULT 0');
+}
+if (!spCols.includes('voided_at')) {
+  db.exec('ALTER TABLE schedule_periods ADD COLUMN voided_at TEXT');
+}
+
 export const newId = () => crypto.randomUUID();
 export const nowISO = () => new Date().toISOString();
 

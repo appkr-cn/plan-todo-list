@@ -184,8 +184,12 @@ function buildDetail(row) {
   const list = periods.map((p) => {
     const items = byPeriod.get(p.id) || [];
     const pDone = items.filter((i) => i.done).length;
-    total += items.length;
-    done += pDone;
+    const voided = !!p.voided;
+    // 作废的时段不进当日分母，也不进完成数
+    if (!voided) {
+      total += items.length;
+      done += pDone;
+    }
     return {
       id: p.id,
       periodKey: p.period_key,
@@ -194,8 +198,10 @@ function buildDetail(row) {
       start: p.start_time,
       end: p.end_time,
       note: p.note || '',
+      voided,
+      voidedAt: p.voided_at || null,
       items,
-      status: periodStatus(items.length, pDone),
+      status: voided ? 'void' : periodStatus(items.length, pDone),
       progress: { total: items.length, done: pDone },
     };
   });
@@ -291,6 +297,39 @@ export function updateSchedule(id, { items, notes }) {
   });
   tx();
   return getScheduleById(id);
+}
+
+/** 作废 / 撤销作废某个时段：作废后该时段不计入当日完成度 */
+export function setPeriodVoid(scheduleId, periodId, voided) {
+  const row = db
+    .prepare('SELECT id FROM schedule_periods WHERE id = ? AND schedule_id = ?')
+    .get(periodId, scheduleId);
+  if (!row) throw new HttpError(404, '时段不存在');
+
+  if (voided) {
+    db.prepare('UPDATE schedule_periods SET voided = 1, voided_at = ? WHERE id = ?').run(nowISO(), periodId);
+  } else {
+    db.prepare('UPDATE schedule_periods SET voided = 0, voided_at = NULL WHERE id = ?').run(periodId);
+  }
+  db.prepare('UPDATE schedules SET updated_at = ? WHERE id = ?').run(nowISO(), scheduleId);
+  return getScheduleById(scheduleId);
+}
+
+/** 整天作废 / 整日撤销 */
+export function setAllVoid(scheduleId, voided) {
+  const row = db.prepare('SELECT id FROM schedules WHERE id = ?').get(scheduleId);
+  if (!row) throw new HttpError(404, '日程不存在');
+
+  if (voided) {
+    db.prepare('UPDATE schedule_periods SET voided = 1, voided_at = ? WHERE schedule_id = ?').run(
+      nowISO(),
+      scheduleId
+    );
+  } else {
+    db.prepare('UPDATE schedule_periods SET voided = 0, voided_at = NULL WHERE schedule_id = ?').run(scheduleId);
+  }
+  db.prepare('UPDATE schedules SET updated_at = ? WHERE id = ?').run(nowISO(), scheduleId);
+  return getScheduleById(scheduleId);
 }
 
 export function archiveSchedule(id, mode = 'manual') {

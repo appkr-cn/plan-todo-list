@@ -477,6 +477,163 @@ li {
   color: #111110;
 }
 
+/* 作废戳：红字红框，不用实底 */
+:root[data-theme='paper'] .ticket-stamp.is-void {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(196, 54, 42, 0.55);
+  color: #c4362a;
+}
+
+/* ===== 作废：卡面转灰纸 + 斜纹 + 一枚砸下来的红章 ===== */
+:root[data-theme='paper'] .pgroup.is-void::before {
+  background: var(--bg-soft);
+}
+
+:root[data-theme='paper'] .pgroup.is-void {
+  animation: void-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes void-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    transform: translate3d(-2px, 1px, 0);
+  }
+  30% {
+    transform: translate3d(2px, -1px, 0);
+  }
+  48% {
+    transform: translate3d(-1.5px, 0, 0);
+  }
+  66% {
+    transform: translate3d(1.5px, 1px, 0);
+  }
+  84% {
+    transform: translate3d(-0.5px, 0, 0);
+  }
+}
+
+/* 45° 细斜纹铺满票面，像打了作废划线 */
+:root[data-theme='paper'] .void-lines {
+  position: absolute;
+  inset: 14px 0 0;
+  z-index: 1;
+  border-radius: 0 0 20px 20px;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(17, 17, 16, 0.042) 0 1px,
+    transparent 1px 13px
+  );
+  pointer-events: none;
+}
+
+/* 红章：1.8 → 1 砸下来，轻微回弹，定在 -8° */
+:root[data-theme='paper'] .void-stamp {
+  position: absolute;
+  top: 46%;
+  right: 22px;
+  z-index: 3;
+  padding: 3px 10px 2px;
+  border: 1.5px solid #c4362a;
+  border-radius: 3px;
+  color: #c4362a;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  transform: translateY(-50%) rotate(-8deg);
+  animation: void-stamp 0.46s cubic-bezier(0.18, 1.5, 0.4, 1) both;
+  pointer-events: none;
+}
+
+@keyframes void-stamp {
+  0% {
+    opacity: 0;
+    transform: translateY(-58%) rotate(-18deg) scale(1.8);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-7deg) scale(0.94);
+  }
+  76% {
+    transform: translateY(-50%) rotate(-8.6deg) scale(1.03);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translateY(-50%) rotate(-8deg) scale(1);
+  }
+}
+
+/* 作废后整张票降饱和度：文字退到 3 级灰、勾选框失去酸柠、项目打斜线 */
+:root[data-theme='paper'] .pgroup.is-void .pgroup-title,
+:root[data-theme='paper'] .pgroup.is-void .inline-label,
+:root[data-theme='paper'] .pgroup.is-void .pgroup-time,
+:root[data-theme='paper'] .pgroup.is-void .note,
+:root[data-theme='paper'] .pgroup.is-void .ticket-code,
+:root[data-theme='paper'] .pgroup.is-void .ticket-time {
+  color: var(--text-3);
+}
+
+:root[data-theme='paper'] .pgroup.is-void .inline-label {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(17, 17, 16, 0.5);
+}
+
+:root[data-theme='paper'] .pgroup.is-void .inline-box {
+  box-shadow: inset 0 0 0 1.4px var(--line-strong);
+}
+
+:root[data-theme='paper'] .pgroup.is-void .inline-check.done .inline-box {
+  background: var(--bg-sink);
+  box-shadow: inset 0 0 0 1.4px var(--line-strong);
+  color: var(--text-3);
+}
+
+:root[data-theme='paper'] .pgroup.is-void .inline-check {
+  cursor: default;
+}
+
+/* 票根脚上的作废入口 */
+:root[data-theme='paper'] .ticket-foot .foot-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+:root[data-theme='paper'] .foot-btn {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed rgba(17, 17, 16, 0.34);
+  background: none;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+:root[data-theme='paper'] .foot-btn.is-void-entry,
+:root[data-theme='paper'] .foot-btn.is-yes {
+  border-bottom-color: rgba(196, 54, 42, 0.5);
+  color: #c4362a;
+}
+
+:root[data-theme='paper'] .foot-ask {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+/* 归档后的票根不再给作废入口 */
+:root[data-theme='paper'] .pgroup.is-void .foot-btn.is-undo {
+  opacity: 0.8;
+}
+
 /* 票面主体：时段名与打卡项同一行，位置对齐其他主题 */
 :root[data-theme='paper'] .pgroup-head {
   display: flex;

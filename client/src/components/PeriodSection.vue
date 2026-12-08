@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import Icon from './Icon.vue';
 
 const props = defineProps({
@@ -9,23 +9,33 @@ const props = defineProps({
   lockItems: { type: Boolean, default: false },
 });
 
-defineEmits(['toggle', 'note']);
+const emit = defineEmits(['toggle', 'note', 'void']);
 
 const code = computed(() => String(props.period.periodKey || '').toUpperCase());
 
 const stamp = computed(
-  () => ({ done: 'DONE', partial: 'DOING', todo: 'TODO', empty: 'EMPTY' })[props.period.status] || 'TODO'
+  () => ({ done: 'DONE', partial: 'DOING', todo: 'TODO', empty: 'EMPTY', void: 'VOID' })[props.period.status] || 'TODO'
 );
 
 // 单时段最多展示 3 个项目，其余不铺到界面上
 const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
 
 const visibleCount = computed(() => String(visibleItems.value.length).padStart(2, '0'));
+
+const confirming = ref(false);
+
+function confirmVoid() {
+  confirming.value = false;
+  if (props.period.voided) return;
+  emit('void', props.period.id, true);
+}
 </script>
 
 <template>
-  <section class="pgroup" :class="`is-${period.status}`">
+  <section class="pgroup" :class="period.voided ? 'is-void' : `is-${period.status}`">
     <span class="ticket-perf" aria-hidden="true" />
+    <span v-if="period.voided" class="void-lines" aria-hidden="true" />
+    <span v-if="period.voided" class="void-stamp" aria-hidden="true">VOID</span>
 
     <div class="ticket-bar">
       <span class="ticket-code">
@@ -50,8 +60,8 @@ const visibleCount = computed(() => String(visibleItems.value.length).padStart(2
           v-for="item in visibleItems"
           :key="item.id"
           class="inline-check"
-          :class="{ done: item.done, 'is-static': readonly || lockItems }"
-          @click="!readonly && !lockItems && $emit('toggle', item.id, !item.done)"
+          :class="{ done: item.done, 'is-static': readonly || lockItems || period.voided }"
+          @click="!readonly && !lockItems && !period.voided && $emit('toggle', item.id, !item.done)"
         >
           <span class="inline-box">
             <Icon v-if="item.done" name="check" :size="10" />
@@ -68,13 +78,27 @@ const visibleCount = computed(() => String(visibleItems.value.length).padStart(2
       class="note"
       rows="1"
       :value="period.note"
+      :readonly="period.voided"
       placeholder="小结"
       @input="$emit('note', period.id, $event.target.value)"
     />
     <p v-else-if="period.note" class="note-readonly">{{ period.note }}</p>
 
     <div class="ticket-foot">
-      <span>Keep this moment</span>
+      <span class="foot-left">
+        <template v-if="!readonly">
+          <template v-if="period.voided">
+            <button class="foot-btn is-undo" type="button" @click="emit('void', period.id, false)">撤销作废</button>
+          </template>
+          <template v-else-if="confirming">
+            <span class="foot-ask">作废这个时段？</span>
+            <button class="foot-btn is-yes" type="button" @click="confirmVoid">确认</button>
+            <button class="foot-btn" type="button" @click="confirming = false">取消</button>
+          </template>
+          <button v-else class="foot-btn is-void-entry" type="button" @click="confirming = true">VOID</button>
+        </template>
+        <span v-if="!confirming">Keep this moment</span>
+      </span>
       <span>{{ visibleCount }} items</span>
     </div>
   </section>
@@ -204,6 +228,17 @@ const visibleCount = computed(() => String(visibleItems.value.length).padStart(2
 
 .inline-check.done .inline-label {
   color: var(--text-3);
+}
+
+/* 作废：其他主题没有票根，至少把项目划掉 */
+.pgroup.is-void .inline-label {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.pgroup.is-void .pgroup-dot {
+  background: var(--text-3);
+  box-shadow: none;
 }
 
 .note {

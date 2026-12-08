@@ -15,10 +15,12 @@ function recompute(schedule) {
   let done = 0;
   schedule.periods.forEach((p) => {
     const pDone = p.items.filter((i) => i.done).length;
-    total += p.items.length;
-    done += pDone;
     p.progress = { total: p.items.length, done: pDone };
-    p.status = periodStatus(p.items.length, pDone);
+    p.status = p.voided ? 'void' : periodStatus(p.items.length, pDone);
+    if (!p.voided) {
+      total += p.items.length;
+      done += pDone;
+    }
   });
   schedule.progress = { total, done, status: periodStatus(total, done) };
   return schedule;
@@ -90,8 +92,7 @@ export const useAppStore = defineStore('app', {
       this.loadMonth();
     },
 
-    async saveNote(scheduleId, periodId, note) {
-      const schedule = this.todaySchedule;
+    async saveNote(scheduleId, periodId, note) {      const schedule = this.todaySchedule;
       if (!schedule) return;
       const period = schedule.periods.find((p) => p.id === periodId);
       if (period) period.note = note;
@@ -103,6 +104,20 @@ export const useAppStore = defineStore('app', {
       this.todaySchedule = schedule;
       await this.loadMonth();
       await this.loadRecords();
+      return schedule;
+    },
+
+    async voidPeriod(scheduleId, periodId, voided) {
+      const schedule = await api.voidPeriod(scheduleId, periodId, voided);
+      if (this.todaySchedule?.id === scheduleId) this.todaySchedule = schedule;
+      await this.loadMonth();
+      return schedule;
+    },
+
+    async voidAll(scheduleId, voided) {
+      const schedule = await api.voidAll(scheduleId, voided);
+      if (this.todaySchedule?.id === scheduleId) this.todaySchedule = schedule;
+      await this.loadMonth();
       return schedule;
     },
 

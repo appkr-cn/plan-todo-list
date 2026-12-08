@@ -83,6 +83,21 @@ app.post(
   })
 );
 
+/* 作废：单时段 / 整天 */
+app.patch(
+  '/api/schedules/:id/periods/:periodId/void',
+  wrap((req, res) => {
+    res.json(svc.setPeriodVoid(req.params.id, req.params.periodId, !!req.body?.voided));
+  })
+);
+
+app.patch(
+  '/api/schedules/:id/void',
+  wrap((req, res) => {
+    res.json(svc.setAllVoid(req.params.id, !!req.body?.voided));
+  })
+);
+
 /* --------------------------------- 历史 --------------------------------- */
 app.get('/api/records', wrap((req, res) => res.json(svc.listRecords({ limit: req.query.limit }))));
 app.get('/api/records/:id', wrap((req, res) => res.json(svc.getScheduleById(req.params.id))));

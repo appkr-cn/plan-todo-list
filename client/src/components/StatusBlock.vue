@@ -39,4 +39,15 @@ defineProps({
 .is-done {
   background: var(--state-done);
 }
+
+/* 作废：灰底压一层斜纹 */
+.is-void {
+  background-color: var(--bg-sink);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(17, 17, 16, 0.26) 0 1px,
+    transparent 1px 4px
+  );
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
 </style>

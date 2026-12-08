@@ -10,6 +10,7 @@ const store = useAppStore();
 const router = useRouter();
 
 const archiveConfirm = ref(false);
+const voidAllConfirm = ref(false);
 const busy = ref(false);
 const toast = ref('');
 
@@ -20,6 +21,9 @@ const percent = computed(() =>
 );
 const remaining = computed(() => progress.value.total - progress.value.done);
 const archived = computed(() => schedule.value?.status === 'done');
+const allVoided = computed(
+  () => !!schedule.value?.periods.length && schedule.value.periods.every((p) => p.voided)
+);
 
 const noteTimers = new Map();
 
@@ -40,8 +44,32 @@ async function onToggle(itemId, done) {
   }
 }
 
-function onNote(periodId, value) {
-  const target = schedule.value?.periods.find((p) => p.id === periodId);
+async function onVoid(periodId, voided) {
+  if (!schedule.value || busy.value || archived.value) return;
+  try {
+    await store.voidPeriod(schedule.value.id, periodId, voided);
+    flash(voided ? '该时段已作废' : '已撤销作废');
+  } catch (e) {
+    flash(e.message || '操作失败');
+  }
+}
+
+async function doVoidAll() {
+  if (!schedule.value || busy.value) return;
+  const next = !allVoided.value;
+  busy.value = true;
+  try {
+    await store.voidAll(schedule.value.id, next);
+    voidAllConfirm.value = false;
+    flash(next ? '今日已作废' : '已撤销今日作废');
+  } catch (e) {
+    flash(e.message || '操作失败');
+  } finally {
+    busy.value = false;
+  }
+}
+
+function onNote(periodId, value) {  const target = schedule.value?.periods.find((p) => p.id === periodId);
   if (target) target.note = value;
 
   clearTimeout(noteTimers.get(periodId));
@@ -104,6 +132,7 @@ onBeforeUnmount(() => {
             :lock-items="archived"
             @toggle="onToggle"
             @note="onNote"
+            @void="onVoid"
           />
         </div>
 
@@ -117,7 +146,10 @@ onBeforeUnmount(() => {
             <button class="btn btn-primary btn-block finish-btn" type="button" @click="archiveConfirm = true">
               <span class="finish-fill" :style="{ width: `${percent}%` }" />
               <span class="finish-label">完成当日</span>
-              <span class="finish-count"><AnimatedNumber :value="progress.done" /> / {{ progress.total }}</span>
+              <span class="finish-count">
+                <template v-if="progress.total"><AnimatedNumber :value="progress.done" /> / {{ progress.total }}</template>
+                <template v-else>VOID</template>
+              </span>
             </button>
           </template>
 
@@ -132,6 +164,24 @@ onBeforeUnmount(() => {
               </button>
             </div>
           </template>
+
+          <div v-if="!archived" class="void-all">
+            <template v-if="voidAllConfirm">
+              <span class="void-ask">作废今日全部时段？作废后不计入完成度</span>
+              <div class="void-confirm">
+                <button class="void-link is-yes" type="button" :disabled="busy" @click="doVoidAll">确认作废</button>
+                <button class="void-link is-plain" type="button" @click="voidAllConfirm = false">取消</button>
+              </div>
+            </template>
+            <button
+              v-else
+              class="void-link is-plain"
+              type="button"
+              @click="allVoided ? doVoidAll() : (voidAllConfirm = true)"
+            >
+              {{ allVoided ? '撤销今日作废' : '作废今日' }}
+            </button>
+          </div>
         </div>
       </template>
 
@@ -216,6 +266,48 @@ onBeforeUnmount(() => {
   font-size: 13px;
   color: var(--text-2);
   text-align: center;
+}
+
+/* 整日作废：藏在完成按钮下面的一行小字，先点开再确认 */
+.void-all {
+  margin-top: var(--sp-4);
+  text-align: center;
+}
+
+.void-ask {
+  display: block;
+  margin-bottom: var(--sp-2);
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.void-confirm {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-5);
+}
+
+.void-link {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px dashed var(--line-strong);
+  background: none;
+  color: var(--text-3);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.void-link.is-plain {
+  border-bottom-color: var(--line);
+}
+
+.void-link.is-yes {
+  border-bottom-color: rgba(196, 54, 42, 0.5);
+  color: var(--danger);
+}
+
+.void-link:disabled {
+  opacity: 0.5;
 }
 
 .finish-actions {
