@@ -1,5 +1,12 @@
 # 变更记录
 
+## v1.21.0 — 2026-12-08
+
+### 新增
+
+- 旧纸主题改用等宽默认字体：西文与数字走 JetBrains Mono（Google Fonts，和 Geist 同一条请求），中文由自托管的 SarasaMonoCL-Regular 补字形，`--font` 与 `--font-mono` 都覆盖到，避免同一页里中文回退到系统黑体。
+- 中文字体按 unicode-range 切成 97 片 woff2 放在 `client/public/fonts/`，共 2.26MB；实测首屏只拉 7 片 165KB，切到记录/设置再补 2 片，累计 223KB。
+- 晨白、夜墨不受影响，`body` 仍解析为 Geist；旧纸实测为 `"JetBrains Mono", SarasaMonoCL-Regular, ui-monospace, …`，320 宽窄屏无溢出。
 ## v1.20.3 — 2026-12-08
 
 ### 修复

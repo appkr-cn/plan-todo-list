@@ -119,6 +119,11 @@
   --r-xl: 20px;
   --r-2xl: 24px;
 
+  /* 纸刊正文走等宽：西文数字用 JetBrains Mono，中文由自托管的更纱等距黑体补字形 */
+  --font: 'JetBrains Mono', 'SarasaMonoCL-Regular', ui-monospace, 'PingFang SC', 'Microsoft YaHei',
+    monospace;
+  --font-mono: 'JetBrains Mono', 'SarasaMonoCL-Regular', ui-monospace, 'Consolas', monospace;
+
   --bg-sheet: #fcfcf7;
   --tab-bg: rgba(250, 249, 243, 0.94);
   --danger: #c4362a;
