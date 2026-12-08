@@ -1142,8 +1142,8 @@ li {
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.45);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.22);
   color: #111110;
   font-family: var(--font-mono);
   font-size: 9px;
@@ -1158,9 +1158,11 @@ li {
   content: 'OPEN';
 }
 
+/* 完成时反过来：墨底酸柠字，和默认的亮块区分开 */
 :root[data-theme='paper'] .status-go.is-done {
-  background: var(--accent);
+  background: #111110;
   box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.22);
+  color: var(--accent);
 }
 
 :root[data-theme='paper'] .status-go.is-done::after {
