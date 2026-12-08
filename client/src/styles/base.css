@@ -847,25 +847,26 @@ li {
   border-radius: 20px;
 }
 
-/* 首页五个时段：整条做成一张迷你票根，右端换成状态戳 */
+/* 首页五个时段：去掉外框，回到其他主题那样一条裸行，五个格子从左起排 */
 :root[data-theme='paper'] .status-bar {
-  padding: 7px 10px 7px 12px;
-  border-radius: 18px;
-  background: var(--bg-card);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-:root[data-theme='paper'] .status-bar::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(circle 3px at 3px 50%, var(--bg-page) 96%, transparent 100%),
-    radial-gradient(circle 3px at calc(100% - 3px) 50%, var(--bg-page) 96%, transparent 100%);
+:root[data-theme='paper'] .status-cells {
+  flex: 0 1 auto;
+  gap: 8px;
+}
+
+:root[data-theme='paper'] .cell {
+  flex: 0 0 auto;
+  padding: 0 12px;
 }
 
 :root[data-theme='paper'] .status-go {
+  margin-left: auto;
   width: auto;
   height: 22px;
   padding: 0 7px;
