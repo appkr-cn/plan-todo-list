@@ -460,16 +460,20 @@ li {
   color: #111110;
 }
 
-/* 票面主体 */
+/* 票面主体：时段名与打卡项同一行，位置对齐其他主题 */
 :root[data-theme='paper'] .pgroup-head {
-  display: block;
-  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 8px;
 }
 
 :root[data-theme='paper'] .pgroup-title {
-  font-size: 20px;
+  flex: none;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 :root[data-theme='paper'] .pgroup-index,
@@ -479,13 +483,15 @@ li {
 }
 
 :root[data-theme='paper'] .pgroup-inline {
-  margin-top: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  margin-top: 0;
   column-gap: 14px;
 }
 
 :root[data-theme='paper'] .inline-check {
   gap: 8px;
-  padding: 3px 0;
+  padding: 2px 0;
 }
 
 :root[data-theme='paper'] .inline-label {
