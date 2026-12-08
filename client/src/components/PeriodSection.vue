@@ -13,6 +13,7 @@ const emit = defineEmits(['toggle', 'note', 'void']);
 
 const code = computed(() => String(props.period.periodKey || '').toUpperCase());
 
+// 只读场景（记录详情）没有作废入口，用状态戳把状态留在抬头上
 const stamp = computed(
   () => ({ done: 'DONE', partial: 'DOING', todo: 'TODO', empty: 'EMPTY', void: 'VOID' })[props.period.status] || 'TODO'
 );
@@ -32,6 +33,8 @@ const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
         <template v-if="index">{{ String(index).padStart(2, '0') }} / </template>{{ code }}
       </span>
       <span class="ticket-side">
+        <span class="ticket-time">{{ period.start }} – {{ period.end }}</span>
+        <span v-if="readonly" class="ticket-stamp" :class="`is-${period.status}`">{{ stamp }}</span>
         <button
           v-if="!readonly"
           class="ticket-void"
@@ -41,8 +44,6 @@ const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
         >
           {{ period.voided ? 'UNDO' : 'VOID' }}
         </button>
-        <span class="ticket-time">{{ period.start }} – {{ period.end }}</span>
-        <span class="ticket-stamp" :class="`is-${period.status}`">{{ stamp }}</span>
       </span>
     </div>
 

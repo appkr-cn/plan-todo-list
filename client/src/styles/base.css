@@ -457,6 +457,9 @@ li {
   letter-spacing: 0.02em;
 }
 
+/* 抬头最右那枚方戳：平时是 VOID 入口，作废后变红框 UNDO */
+
+/* 只读场景（记录详情）保留的原状态戳 */
 :root[data-theme='paper'] .ticket-stamp {
   padding: 2px 5px;
   border-radius: 5px;
@@ -477,14 +480,12 @@ li {
   color: #111110;
 }
 
-/* 作废戳：红字红框，不用实底 */
 :root[data-theme='paper'] .ticket-stamp.is-void {
   background: transparent;
   box-shadow: inset 0 0 0 1px rgba(196, 54, 42, 0.55);
   color: #c4362a;
 }
 
-/* 抬头右端的作废入口：一枚极小方戳，点一下作废，再点撤销 */
 :root[data-theme='paper'] .ticket-void {
   padding: 2px 5px;
   border: 0;
