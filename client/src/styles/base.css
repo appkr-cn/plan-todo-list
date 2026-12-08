@@ -933,21 +933,9 @@ li {
   color: #111110;
 }
 
-/* 底部导航：纸底 + 墨线，激活项加一颗酸柠点 */
+/* 底部导航：纸底 + 墨线，激活项在字下面压一道酸柠短横 */
 :root[data-theme='paper'] .tabbar {
   box-shadow: inset 0 1px 0 rgba(17, 17, 16, 0.14);
-}
-
-:root[data-theme='paper'] .tab.active .tab-label::after {
-  content: '';
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  margin-left: 3px;
-  border-radius: 999px;
-  background: #111110;
-  box-shadow: 0 0 0 2px var(--accent);
-  vertical-align: 2px;
 }
 
 :root[data-theme='paper'] .toast,
@@ -1349,16 +1337,21 @@ li {
   border-top: 1px dashed rgba(17, 17, 16, 0.2);
 }
 
+:root[data-theme='paper'] .tab.active .tab-label {
+  position: relative;
+}
+
 :root[data-theme='paper'] .tab.active .tab-label::after {
   content: '';
-  display: inline-block;
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
   width: 12px;
   height: 2px;
-  margin-left: 4px;
   border-radius: 2px;
   background: #111110;
   box-shadow: 0 0 0 2px var(--accent);
-  vertical-align: 3px;
+  transform: translateX(-50%);
 }
 
 /* 设置卡内的行分隔也走虚线，和票根撕口同一套线 */
