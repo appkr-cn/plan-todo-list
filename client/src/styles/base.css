@@ -806,7 +806,10 @@ li {
   box-shadow: inset 0 0 0 1.4px rgba(17, 17, 16, 0.42);
 }
 
-:root[data-theme='paper'] .inline-check.done .inline-box,
+:root[data-theme='paper'] .inline-check.done .inline-box {
+  box-shadow: inset 0 0 0 1.4px rgba(17, 17, 16, 0.24);
+}
+
 :root[data-theme='paper'] .check-row.done .check-box {
   box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.24);
 }
@@ -867,10 +870,14 @@ li {
 /* 酸柠块上压黑字 */
 :root[data-theme='paper'] .day.is-done,
 :root[data-theme='paper'] .cell.is-done,
-:root[data-theme='paper'] .check-row.done .check-box,
-:root[data-theme='paper'] .inline-check.done .inline-box {
+:root[data-theme='paper'] .check-row.done .check-box {
   color: #111110;
   box-shadow: none;
+}
+
+/* 日程票根的勾选框：描边始终 1.4px，勾上只换色，避免收缩感 */
+:root[data-theme='paper'] .inline-check.done .inline-box {
+  color: #111110;
 }
 
 /* 时段管理里的项目胶囊：选中态是满色块，字必须压深 */

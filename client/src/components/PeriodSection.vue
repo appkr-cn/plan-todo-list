@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
 
 .inline-check.done .inline-box {
   background: var(--accent);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1.4px var(--accent);
 }
 
 .inline-label {
