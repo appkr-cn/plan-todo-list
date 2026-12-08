@@ -17,7 +17,10 @@ const stamp = computed(
   () => ({ done: 'DONE', partial: 'DOING', todo: 'TODO', empty: 'EMPTY' })[props.period.status] || 'TODO'
 );
 
-const itemCount = computed(() => String(props.period.items?.length || 0).padStart(2, '0'));
+// 单时段最多展示 3 个项目，其余不铺到界面上
+const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
+
+const visibleCount = computed(() => String(visibleItems.value.length).padStart(2, '0'));
 </script>
 
 <template>
@@ -44,7 +47,7 @@ const itemCount = computed(() => String(props.period.items?.length || 0).padStar
 
       <ul class="pgroup-inline">
         <li
-          v-for="item in period.items"
+          v-for="item in visibleItems"
           :key="item.id"
           class="inline-check"
           :class="{ done: item.done, 'is-static': readonly || lockItems }"
@@ -72,7 +75,7 @@ const itemCount = computed(() => String(props.period.items?.length || 0).padStar
 
     <div class="ticket-foot">
       <span>Keep this moment</span>
-      <span>{{ itemCount }} items</span>
+      <span>{{ visibleCount }} items</span>
     </div>
   </section>
 </template>
@@ -145,10 +148,11 @@ const itemCount = computed(() => String(props.period.items?.length || 0).padStar
 }
 
 .pgroup-inline {
-  display: grid;
-  flex: 1 1 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 10px;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -159,6 +163,7 @@ const itemCount = computed(() => String(props.period.items?.length || 0).padStar
   display: flex;
   align-items: center;
   gap: 7px;
+  flex: 0 1 auto;
   min-width: 0;
   padding: 2px 0;
   cursor: pointer;

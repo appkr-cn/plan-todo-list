@@ -465,7 +465,7 @@ li {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 4px 14px;
   margin-top: 8px;
 }
 
@@ -483,10 +483,9 @@ li {
 }
 
 :root[data-theme='paper'] .pgroup-inline {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
   margin-top: 0;
-  column-gap: 14px;
+  gap: 14px;
 }
 
 :root[data-theme='paper'] .inline-check {

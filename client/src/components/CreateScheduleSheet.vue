@@ -8,6 +8,7 @@ const props = defineProps({ modelValue: { type: Boolean, default: false } });
 const emit = defineEmits(['update:modelValue', 'created']);
 
 const store = useAppStore();
+const MAX_PER_PERIOD = 3;
 const selections = ref({});
 const confirming = ref(false);
 const submitting = ref(false);
@@ -15,6 +16,8 @@ const errMsg = ref('');
 
 const draftKey = computed(() => `plan-draft:${store.today}`);
 const total = computed(() => Object.values(selections.value).reduce((sum, keys) => sum + keys.length, 0));
+
+const pickedCount = (periodKey) => (selections.value[periodKey] || []).length;
 
 watch(
   () => props.modelValue,
@@ -52,6 +55,7 @@ const isPicked = (periodKey, itemKey) => (selections.value[periodKey] || []).inc
 
 function toggle(periodKey, itemKey) {
   const cur = selections.value[periodKey] || [];
+  if (!cur.includes(itemKey) && cur.length >= MAX_PER_PERIOD) return;
   selections.value = {
     ...selections.value,
     [periodKey]: cur.includes(itemKey) ? cur.filter((k) => k !== itemKey) : [...cur, itemKey],
@@ -108,10 +112,12 @@ async function submit() {
             :key="item.key"
             :label="item.label"
             :active="isPicked(p.periodKey, item.key)"
+            :disabled="pickedCount(p.periodKey) >= MAX_PER_PERIOD"
             @toggle="toggle(p.periodKey, item.key)"
           />
         </div>
         <p v-else class="pick-empty">暂无项目</p>
+        <p v-if="pickedCount(p.periodKey) >= MAX_PER_PERIOD" class="pick-hint">每个时段最多 3 个</p>
       </section>
 
       <p v-if="errMsg" class="pick-err">{{ errMsg }}</p>
@@ -176,6 +182,13 @@ async function submit() {
 .pick-empty {
   font-size: 13px;
   color: var(--text-3);
+}
+
+.pick-hint {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--text-3);
+  letter-spacing: 0.02em;
 }
 
 .pick-err {

@@ -240,7 +240,7 @@ export function createSchedule({ date, selections, source = 'user' }) {
     let order = 0;
     for (const p of periods) {
       const wanted = Array.isArray(selections?.[p.periodKey]) ? selections[p.periodKey] : [];
-      const picked = p.items.filter((it) => wanted.includes(it.key));
+      const picked = p.items.filter((it) => wanted.includes(it.key)).slice(0, 3);
       if (!picked.length) continue;
 
       const pid = newId();

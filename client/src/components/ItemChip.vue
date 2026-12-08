@@ -2,13 +2,20 @@
 defineProps({
   label: { type: String, required: true },
   active: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
 });
 
 defineEmits(['toggle']);
 </script>
 
 <template>
-  <button class="chip" :class="{ active }" type="button" @click="$emit('toggle')">
+  <button
+    class="chip"
+    :class="{ active, 'is-disabled': disabled && !active }"
+    type="button"
+    :disabled="disabled && !active"
+    @click="$emit('toggle')"
+  >
     <span class="chip-dot">
       <svg v-if="active" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -36,6 +43,16 @@ defineEmits(['toggle']);
 
 .chip:active {
   transform: scale(0.96);
+}
+
+/* 单时段已选满时，未选中的项目不可再点 */
+.chip.is-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.chip.is-disabled:active {
+  transform: none;
 }
 
 .chip-dot {
