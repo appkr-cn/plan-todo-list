@@ -402,20 +402,19 @@ li {
   margin-bottom: 0;
 }
 
-/* 顶部中间的半圆缺口 */
+/* 顶部中间的半圆缺口：只留一圈弧线，内部与卡面同色，不填灰 */
 :root[data-theme='paper'] .pgroup::before {
   content: '';
   position: absolute;
-  top: -1px;
+  top: 0;
   left: 50%;
   width: 30px;
   height: 15px;
   transform: translateX(-50%);
   border-radius: 0 0 15px 15px;
-  background: var(--bg-page);
-  border: 1px solid rgba(17, 17, 16, 0.12);
+  background: var(--bg-card);
+  border: 1px solid var(--line-strong);
   border-top: 0;
-  box-shadow: inset 0 -2px 0 rgba(17, 17, 16, 0.03);
 }
 
 /* 票根首行：编号 / 英文时段 · 起止时间 · 状态戳 */
