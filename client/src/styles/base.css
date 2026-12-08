@@ -502,6 +502,8 @@ li {
 }
 
 :root[data-theme='paper'] .ticket-void {
+  position: relative;
+  overflow: hidden;
   padding: 2px 6px;
   border: 0;
   border-radius: 5px;
@@ -517,10 +519,44 @@ li {
   transition: background 0.16s var(--ease), box-shadow 0.16s var(--ease), color 0.16s var(--ease);
 }
 
+:root[data-theme='paper'] .ticket-void-text {
+  position: relative;
+  z-index: 1;
+}
+
 :root[data-theme='paper'] .ticket-void:active {
   background: #8f2318;
   box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.22);
   color: #fdfcf6;
+}
+
+/* 按下：按钮压深表示已经咬住，真正的 2 秒进度画在票根底边上 */
+:root[data-theme='paper'] .ticket-void.is-pending {
+  background: #8f2318;
+  color: #fdfcf6;
+  cursor: default;
+}
+
+/* 作废进行中：票根底沿一条红线 2 秒从左灌满，拉满即落章 */
+:root[data-theme='paper'] .void-progress {
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  left: 18px;
+  z-index: 3;
+  height: 2px;
+  border-radius: 2px;
+  background: #c4362a;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: void-progress 2s linear forwards;
+  pointer-events: none;
+}
+
+@keyframes void-progress {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* 已作废：退回描边的红色 UNDO，和默认的实心按钮一眼区分开 */

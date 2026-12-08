@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import Icon from './Icon.vue';
 
 const props = defineProps({
@@ -9,7 +9,7 @@ const props = defineProps({
   lockItems: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['toggle', 'note', 'void']);
+const emit = defineEmits(['toggle', 'note', 'void', 'void-start']);
 
 const code = computed(() => String(props.period.periodKey || '').toUpperCase());
 
@@ -23,11 +23,33 @@ const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
 
 // 归档票根（记录详情只读态）一律不做左右两侧的半圆开口
 const bare = computed(() => props.readonly);
+
+// 作废按钮：按下后先用 2 秒把按钮本身的进度拉满，拉满的同一刻碎纸机也演完，再真正落章
+const VOID_MS = 2000;
+const pendingId = ref(null);
+let pendingTimer;
+
+function onVoidClick(period) {
+  if (period.voided) {
+    emit('void', period.id, false);
+    return;
+  }
+  if (pendingId.value) return;
+  emit('void-start', period.id);
+  pendingId.value = period.id;
+  pendingTimer = setTimeout(() => {
+    pendingId.value = null;
+    emit('void', period.id, true);
+  }, VOID_MS);
+}
+
+onBeforeUnmount(() => clearTimeout(pendingTimer));
 </script>
 
 <template>
   <section class="pgroup" :class="[period.voided ? 'is-void' : `is-${period.status}`, { 'is-bare': bare }]">
     <span class="ticket-perf" aria-hidden="true" />
+    <span v-if="pendingId === period.id" class="void-progress" aria-hidden="true" />
     <span v-if="period.voided" class="void-stamp" aria-hidden="true">VOID</span>
 
     <div class="ticket-bar">
@@ -40,11 +62,12 @@ const bare = computed(() => props.readonly);
         <button
           v-if="!readonly"
           class="ticket-void"
-          :class="{ 'is-undo': period.voided }"
+          :class="{ 'is-undo': period.voided, 'is-pending': pendingId === period.id }"
           type="button"
-          @click="emit('void', period.id, !period.voided)"
+          :disabled="pendingId === period.id"
+          @click="onVoidClick(period)"
         >
-          {{ period.voided ? 'UNDO' : 'VOID' }}
+          <span class="ticket-void-text">{{ period.voided ? 'UNDO' : 'VOID' }}</span>
         </button>
       </span>
     </div>

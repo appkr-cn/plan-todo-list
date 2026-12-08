@@ -39,7 +39,7 @@ function playShred() {
   shredding.value = true;
   shredTimer = setTimeout(() => {
     shredding.value = false;
-  }, 1750);
+  }, 2100);
 }
 
 // 五段全作废：停 2 秒，把这份日程整份清掉，页面回到空态
@@ -89,7 +89,6 @@ async function onVoid(periodId, voided) {
   if (!schedule.value || busy.value || archived.value) return;
   try {
     await store.voidPeriod(schedule.value.id, periodId, voided);
-    if (voided) playShred();
     flash(voided ? '该时段已作废' : '已撤销作废');
   } catch (e) {
     flash(e.message || '操作失败');
@@ -183,6 +182,7 @@ onBeforeUnmount(() => {
             @toggle="onToggle"
             @note="onNote"
             @void="onVoid"
+            @void-start="playShred"
           />
         </div>
 

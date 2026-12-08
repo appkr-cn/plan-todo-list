@@ -42,7 +42,7 @@ const strips = [
               '--r': `${s.r}deg`,
               width: `${s.w}px`,
               height: `${s.h}px`,
-              animationDelay: `${s.d}s`,
+              animationDelay: `${(0.98 + (s.d - 0.56) * 0.9).toFixed(2)}s`,
             }"
           />
         </span>
@@ -89,7 +89,7 @@ const strips = [
   border-radius: 3px;
   background: #fff;
   box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.26);
-  animation: shred-feed 1.45s cubic-bezier(0.4, 0.02, 0.35, 1) forwards;
+  animation: shred-feed 2s cubic-bezier(0.4, 0.02, 0.35, 1) forwards;
 }
 
 /* 纸片左上那枚小色块，让它一眼像张票根 */
@@ -154,7 +154,7 @@ const strips = [
     inset 0 0 0 1px var(--line-strong),
     inset 0 1px 2px rgba(17, 17, 16, 0.08);
   transform: translate(-50%, -50%);
-  animation: shred-slot 1.45s ease forwards;
+  animation: shred-slot 2s ease forwards;
 }
 
 .shred-slot::after {
@@ -206,7 +206,7 @@ const strips = [
     inset 0 0 0 1px rgba(17, 17, 16, 0.2),
     0 1px 2px rgba(17, 17, 16, 0.05);
   opacity: 0;
-  animation: shred-strip 0.92s cubic-bezier(0.32, 0.6, 0.4, 1) forwards;
+  animation: shred-strip 0.72s cubic-bezier(0.32, 0.6, 0.4, 1) forwards;
 }
 
 @keyframes shred-strip {
