@@ -5,7 +5,7 @@ import router from './router';
 import './styles/tokens.css';
 import './styles/base.css';
 
-// 挂载前先套用主题，避免首帧闪白；其余旧值一律回落便当格
+// 挂载前先套用主题，避免首帧闪白；其余旧值一律回落晨白
 const savedTheme = localStorage.getItem('ptl.theme');
 const theme = ['yahai', 'paper'].includes(savedTheme) ? savedTheme : 'bento';
 

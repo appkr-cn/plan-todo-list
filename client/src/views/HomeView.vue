@@ -16,9 +16,9 @@ const replacing = ref(false);
 const replaceTarget = ref(null);
 
 const themes = [
-  { key: 'bento', label: '便当格' },
-  { key: 'yahai', label: '雅黑' },
-  { key: 'paper', label: '纸刊' },
+  { key: 'bento', label: '晨白' },
+  { key: 'yahai', label: '夜墨' },
+  { key: 'paper', label: '旧纸' },
 ];
 
 const themeIcon = computed(
