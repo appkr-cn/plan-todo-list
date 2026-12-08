@@ -24,14 +24,23 @@ const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
 // 归档票根（记录详情只读态）一律不做左右两侧的半圆开口
 const bare = computed(() => props.readonly);
 
-// 作废按钮：按下后先用 2 秒把按钮本身的进度拉满，拉满的同一刻碎纸机也演完，再真正落章
+// 作废按钮：按下后先用 2 秒把票底红线拉满，拉满的同一刻碎纸机也演完，再真正落章
+// 恢复反向走一遍，1.5 秒把红章揭掉、酸柠线从右往左退回去，然后才真正撤销
 const VOID_MS = 2000;
+const RESTORE_MS = 1500;
 const pendingId = ref(null);
+const undoingId = ref(null);
 let pendingTimer;
+let undoTimer;
 
 function onVoidClick(period) {
   if (period.voided) {
-    emit('void', period.id, false);
+    if (undoingId.value || pendingId.value) return;
+    undoingId.value = period.id;
+    undoTimer = setTimeout(() => {
+      undoingId.value = null;
+      emit('void', period.id, false);
+    }, RESTORE_MS);
     return;
   }
   if (pendingId.value) return;
@@ -43,14 +52,18 @@ function onVoidClick(period) {
   }, VOID_MS);
 }
 
-onBeforeUnmount(() => clearTimeout(pendingTimer));
+onBeforeUnmount(() => {
+  clearTimeout(pendingTimer);
+  clearTimeout(undoTimer);
+});
 </script>
 
 <template>
   <section class="pgroup" :class="[period.voided ? 'is-void' : `is-${period.status}`, { 'is-bare': bare }]">
     <span class="ticket-perf" aria-hidden="true" />
     <span v-if="pendingId === period.id" class="void-progress" aria-hidden="true" />
-    <span v-if="period.voided" class="void-stamp" aria-hidden="true">VOID</span>
+    <span v-if="undoingId === period.id" class="void-progress is-restore" aria-hidden="true" />
+    <span v-if="period.voided" class="void-stamp" :class="{ 'is-lifting': undoingId === period.id }" aria-hidden="true">VOID</span>
 
     <div class="ticket-bar">
       <span class="ticket-code">
@@ -62,9 +75,13 @@ onBeforeUnmount(() => clearTimeout(pendingTimer));
         <button
           v-if="!readonly"
           class="ticket-void"
-          :class="{ 'is-undo': period.voided, 'is-pending': pendingId === period.id }"
+          :class="{
+            'is-undo': period.voided,
+            'is-pending': pendingId === period.id,
+            'is-restoring': undoingId === period.id,
+          }"
           type="button"
-          :disabled="pendingId === period.id"
+          :disabled="pendingId === period.id || undoingId === period.id"
           @click="onVoidClick(period)"
         >
           <span class="ticket-void-text">{{ period.voided ? 'UNDO' : 'VOID' }}</span>

@@ -398,6 +398,7 @@ li {
   border-radius: 20px;
   background: var(--bg-card);
   box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background-color 0.5s var(--ease);
   -webkit-mask-image: var(--mask-layers);
   mask-image: var(--mask-layers);
   -webkit-mask-composite: source-in;
@@ -557,6 +558,48 @@ li {
   to {
     transform: scaleX(1);
   }
+}
+
+/* 恢复进行中：酸柠线从右往左退回去，1.5 秒退完再撤掉作废 */
+:root[data-theme='paper'] .void-progress.is-restore {
+  background: var(--accent);
+  box-shadow: 0 0 0 1px rgba(17, 17, 16, 0.06);
+  transform: scaleX(1);
+  transform-origin: right center;
+  animation: void-restore 1.5s linear forwards;
+}
+
+@keyframes void-restore {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* 红章被揭掉：放大一点、转开、淡出，像把章从纸上抹掉 */
+:root[data-theme='paper'] .void-stamp.is-lifting {
+  animation: void-unstamp 1.5s cubic-bezier(0.3, 0, 0.4, 1) forwards;
+}
+
+@keyframes void-unstamp {
+  0% {
+    opacity: 0.92;
+    transform: translateY(-50%) rotate(-8deg) scale(1);
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) rotate(4deg) scale(1.42);
+  }
+}
+
+/* 恢复时按钮退出红实心，退成淡淡的描边，表示正在撤 */
+:root[data-theme='paper'] .ticket-void.is-restoring {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(196, 54, 42, 0.28);
+  color: rgba(196, 54, 42, 0.55);
+  cursor: default;
 }
 
 /* 已作废：退回描边的红色 UNDO，和默认的实心按钮一眼区分开 */
