@@ -7,3 +7,4 @@ server/data/*.db-shm
 .DS_Store
 *.log
 .vite/
+docs/screenshots/
