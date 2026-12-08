@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app';
 import PeriodSection from '../components/PeriodSection.vue';
+import VoidShredder from '../components/VoidShredder.vue';
 import AnimatedNumber from '../components/AnimatedNumber.vue';
 import { dateLabel } from '../utils/date';
 
@@ -27,6 +28,20 @@ const allVoided = computed(
 
 const noteTimers = new Map();
 
+// 作废瞬间的碎纸机特效：每次重挂一份，动画才能从头播
+const shredding = ref(false);
+const shredKey = ref(0);
+let shredTimer;
+
+function playShred() {
+  clearTimeout(shredTimer);
+  shredKey.value += 1;
+  shredding.value = true;
+  shredTimer = setTimeout(() => {
+    shredding.value = false;
+  }, 1750);
+}
+
 function flash(message) {
   toast.value = message;
   clearTimeout(flash.timer);
@@ -48,6 +63,7 @@ async function onVoid(periodId, voided) {
   if (!schedule.value || busy.value || archived.value) return;
   try {
     await store.voidPeriod(schedule.value.id, periodId, voided);
+    if (voided) playShred();
     flash(voided ? '该时段已作废' : '已撤销作废');
   } catch (e) {
     flash(e.message || '操作失败');
@@ -61,6 +77,7 @@ async function doVoidAll() {
   try {
     await store.voidAll(schedule.value.id, next);
     voidAllConfirm.value = false;
+    if (next) playShred();
     flash(next ? '今日已作废' : '已撤销今日作废');
   } catch (e) {
     flash(e.message || '操作失败');
@@ -188,6 +205,8 @@ onBeforeUnmount(() => {
       <Transition name="fade">
         <div v-if="toast" class="toast">{{ toast }}</div>
       </Transition>
+
+      <VoidShredder :key="shredKey" :show="shredding" />
     </template>
   </div>
 </template>
