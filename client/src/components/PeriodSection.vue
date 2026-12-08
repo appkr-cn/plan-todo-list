@@ -23,6 +23,12 @@ const stamp = computed(
 // 单时段最多展示 3 个项目，其余不铺到界面上
 const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
 
+// 一天做完之后入口就成了一条状态：没作废的段显示 DONE，已作废的段留 VOID 章
+const voidText = computed(() => {
+  if (props.locked) return props.period.voided ? 'VOID' : 'DONE';
+  return props.period.voided ? 'UNDO' : 'VOID';
+});
+
 // 归档票根（记录详情只读态）一律不做左右两侧的半圆开口
 const bare = computed(() => props.readonly);
 
@@ -91,7 +97,7 @@ onBeforeUnmount(() => {
           :disabled="locked || (pendingId && pendingId === period.id) || (undoingId && undoingId === period.id)"
           @click="onVoidClick(period)"
         >
-          <span class="ticket-void-text">{{ period.voided ? 'UNDO' : 'VOID' }}</span>
+          <span class="ticket-void-text">{{ voidText }}</span>
         </button>
       </span>
     </div>

@@ -574,12 +574,12 @@ li {
   color: #c4362a;
 }
 
-/* 一天全部做完（或已归档）：作废入口关掉，红块退回灰描边，看得出是失效而不是可点 */
+/* 一天全部做完（或已归档）：入口变成一枚 DONE 状态，淡强调色底，和可点的实心区分开 */
 :root[data-theme='paper'] .ticket-void.is-locked {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  color: var(--text-3);
-  cursor: not-allowed;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.16);
+  color: var(--accent-ink);
+  cursor: default;
 }
 
 /* ===== 作废：卡面转灰纸 + 斜纹 + 一枚砸下来的红章 ===== */
@@ -1487,12 +1487,12 @@ li {
   cursor: default;
 }
 
-/* 一天全部做完（或已归档）：入口关掉，主题色退回中性灰底，一眼看出点不了 */
+/* 一天全部做完（或已归档）：入口变成一枚 DONE 状态，淡强调色底 + 强调色字 */
 :root:not([data-theme='paper']) .ticket-void.is-locked {
-  background: var(--bg-sink);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--text-3);
-  cursor: not-allowed;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent-ink);
+  cursor: default;
 }
 
 /* 只读详情不新增角标，作废与否由退灰与划线表达，各主题版式维持原样 */
