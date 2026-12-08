@@ -1,5 +1,12 @@
 # 变更记录
 
+## v1.22.0 — 2026-12-08
+
+### 新增
+
+- 全局装入 OPPO Sans 4.0（可变字重 100–700，148 片 unicode-range woff2，共 14.29MB），放在 `client/public/fonts/oppo-sans/` 并由 `index.html` 全局注册，任何主题都能直接引用，不绑定到某一套配色。
+- 旧纸的 `--font` / `--font-mono` 在更纱之后接上 `"OPPO Sans 4.0"`：更纱子集没有的字改用 OPPO，不再掉到系统黑体；顺序仍是 JetBrains Mono → SarasaMonoCL → OPPO Sans。
+- 逐字实测：常用字「案」命中更纱；更纱子集缺的「丒 丣 乕 乨 乪 乫」6 个字全部命中 OPPO；「龘」两边都没有，才交给 PingFang / 微软雅黑兜底。字体按 unicode-range 按需加载，首屏不会拉这 148 片。
 ## v1.21.1 — 2026-12-08
 
 ### 修复
