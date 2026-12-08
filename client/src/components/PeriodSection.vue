@@ -25,7 +25,6 @@ const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
 <template>
   <section class="pgroup" :class="period.voided ? 'is-void' : `is-${period.status}`">
     <span class="ticket-perf" aria-hidden="true" />
-    <span v-if="period.voided" class="void-lines" aria-hidden="true" />
     <span v-if="period.voided" class="void-stamp" aria-hidden="true">VOID</span>
 
     <div class="ticket-bar">

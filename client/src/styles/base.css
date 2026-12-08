@@ -383,17 +383,28 @@ li {
   box-shadow: none;
 }
 
-/* 卡面单独铺在一层上，靠 mask 在顶部中央挖一个真缺口（透出页面底色） */
+/* 卡面单独铺在一层上，靠 mask 挖出三个真缺口：顶部凹口 + 左右撕口 */
 :root[data-theme='paper'] .pgroup::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
+  --tear-y: 72.8px;
   border-radius: 20px;
   background: var(--bg-card);
   box-shadow: inset 0 0 0 1px var(--line-strong);
-  -webkit-mask-image: radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
-  mask-image: radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(circle 11px at 0 var(--tear-y), #0000 10.5px, #000 11px),
+    radial-gradient(circle 11px at 100% var(--tear-y), #0000 10.5px, #000 11px),
+    radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
+  mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(circle 11px at 0 var(--tear-y), #0000 10.5px, #000 11px),
+    radial-gradient(circle 11px at 100% var(--tear-y), #0000 10.5px, #000 11px),
+    radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
   pointer-events: none;
 }
 
@@ -514,7 +525,12 @@ li {
 
 /* ===== 作废：卡面转灰纸 + 斜纹 + 一枚砸下来的红章 ===== */
 :root[data-theme='paper'] .pgroup.is-void::before {
-  background: var(--bg-soft);
+  background-color: var(--bg-soft);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(17, 17, 16, 0.042) 0 1px,
+    transparent 1px 13px
+  );
 }
 
 :root[data-theme='paper'] .pgroup.is-void {
@@ -541,20 +557,6 @@ li {
   84% {
     transform: translate3d(-0.5px, 0, 0);
   }
-}
-
-/* 45° 细斜纹铺满票面，像打了作废划线 */
-:root[data-theme='paper'] .void-lines {
-  position: absolute;
-  inset: 14px 0 0;
-  z-index: 1;
-  border-radius: 0 0 20px 20px;
-  background-image: repeating-linear-gradient(
-    45deg,
-    rgba(17, 17, 16, 0.042) 0 1px,
-    transparent 1px 13px
-  );
-  pointer-events: none;
 }
 
 /* 红章：1.8 → 1 砸下来，轻微回弹，定在 -8° */
@@ -670,24 +672,28 @@ li {
   border-top: 1px dashed rgba(17, 17, 16, 0.26);
 }
 
+/* 撕口两侧的缺口：卡面已被 mask 挖穿，这里只留卡内那半圈弧线 */
 :root[data-theme='paper'] .ticket-tear::before,
 :root[data-theme='paper'] .ticket-tear::after {
   content: '';
   position: absolute;
   top: -11px;
-  width: 22px;
+  width: 11px;
   height: 22px;
-  border-radius: 999px;
-  background: var(--bg-page);
-  box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.06);
+  border: 1px solid var(--line-strong);
+  background: transparent;
 }
 
 :root[data-theme='paper'] .ticket-tear::before {
-  left: -29px;
+  left: -18px;
+  border-left: 0;
+  border-radius: 0 11px 11px 0;
 }
 
 :root[data-theme='paper'] .ticket-tear::after {
-  right: -29px;
+  right: -18px;
+  border-right: 0;
+  border-radius: 11px 0 0 11px;
 }
 
 /* 小结写成「票面手写备注」：无框无线，落笔时才浮出一条墨线 */
