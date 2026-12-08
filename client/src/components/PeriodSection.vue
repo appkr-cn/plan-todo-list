@@ -20,10 +20,13 @@ const stamp = computed(
 
 // 单时段最多展示 3 个项目，其余不铺到界面上
 const visibleItems = computed(() => (props.period.items || []).slice(0, 3));
+
+// 只读票根里只有一项的，票身太矮，两侧的半圆缺口去掉
+const bare = computed(() => props.readonly && (props.period.items || []).length === 1);
 </script>
 
 <template>
-  <section class="pgroup" :class="period.voided ? 'is-void' : `is-${period.status}`">
+  <section class="pgroup" :class="[period.voided ? 'is-void' : `is-${period.status}`, { 'is-bare': bare }]">
     <span class="ticket-perf" aria-hidden="true" />
     <span v-if="period.voided" class="void-stamp" aria-hidden="true">VOID</span>
 

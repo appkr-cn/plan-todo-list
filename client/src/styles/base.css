@@ -390,22 +390,26 @@ li {
   inset: 0;
   z-index: -1;
   --tear-y: 72.8px;
+  --mask-layers:
+    linear-gradient(#000, #000),
+    radial-gradient(circle 11px at 0 var(--tear-y), #0000 10.5px, #000 11px),
+    radial-gradient(circle 11px at 100% var(--tear-y), #0000 10.5px, #000 11px),
+    radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
   border-radius: 20px;
   background: var(--bg-card);
   box-shadow: inset 0 0 0 1px var(--line-strong);
-  -webkit-mask-image:
-    linear-gradient(#000, #000),
-    radial-gradient(circle 11px at 0 var(--tear-y), #0000 10.5px, #000 11px),
-    radial-gradient(circle 11px at 100% var(--tear-y), #0000 10.5px, #000 11px),
-    radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
-  mask-image:
-    linear-gradient(#000, #000),
-    radial-gradient(circle 11px at 0 var(--tear-y), #0000 10.5px, #000 11px),
-    radial-gradient(circle 11px at 100% var(--tear-y), #0000 10.5px, #000 11px),
-    radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
+  -webkit-mask-image: var(--mask-layers);
+  mask-image: var(--mask-layers);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   pointer-events: none;
+}
+
+/* 只读票根里只有一项的：票身矮，两侧半圆缺口不挖 */
+:root[data-theme='paper'] .pgroup.is-bare::before {
+  --mask-layers:
+    linear-gradient(#000, #000),
+    radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
 }
 
 /* 缺口边缘那道弧线，内部完全透明 */
@@ -694,6 +698,12 @@ li {
   right: -18px;
   border-right: 0;
   border-radius: 11px 0 0 11px;
+}
+
+/* 单项只读票根：两侧弧线一并收掉 */
+:root[data-theme='paper'] .pgroup.is-bare .ticket-tear::before,
+:root[data-theme='paper'] .pgroup.is-bare .ticket-tear::after {
+  display: none;
 }
 
 /* 小结写成「票面手写备注」：无框无线，落笔时才浮出一条墨线 */
