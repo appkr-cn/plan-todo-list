@@ -9,3 +9,4 @@ server/data/*.db-shm
 .vite/
 docs/screenshots/
 release/
+deploy/sync.config.json

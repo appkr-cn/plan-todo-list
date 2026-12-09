@@ -136,6 +136,58 @@ sudo -u app-plan-todo-list bash /opt/apps/plan-todo-list/run.sh
 
 `server/data/` 里是数据库，**升级时永远不要覆盖**。
 
+### 4. 一条命令同步（开发期最常用）
+
+上面那套手动 scp 可以固化成 `npm run ship`，效果和 `git push` 一样：改完、跑一条命令、服务器就是新版。
+
+**首次配置（只做一次）**
+
+```bash
+cp deploy/sync.config.example.json deploy/sync.config.json
+```
+
+```json
+{
+  "host": "192.168.0.10",
+  "user": "me",
+  "sshPort": 22,
+  "appDir": "/opt/apps/plan-todo-list",
+  "service": "plan-todo-list",
+  "appPort": 3101
+}
+```
+
+同时配好免密登录（脚本不处理密码输入）：
+
+```bash
+ssh-keygen -t ed25519        # 本机没有密钥时
+ssh-copy-id me@192.168.0.10
+```
+
+**以后每次**
+
+```bash
+npm run ship              # build + 只传前端 dist，1~2 秒，不重启
+npm run ship:server       # 改了后端：dist + server/src 一起传，并重启服务
+node deploy/sync.mjs --dry-run    # 只看会执行哪些命令，不碰服务器
+```
+
+它做的事：本机 `tar` 打包 → `scp` 传一个临时包 → 远端先解到 `client/.dist-incoming`，再 `mv` 原子替换掉 `client/dist` → 删临时包 → 打印远端 dist 文件数并请求 `/api/health`。
+
+原子替换是为了避免同步瞬间用户拿到半个文件；因为 Express 每次请求都读盘，**换完刷新即生效，不用重启**。
+
+`ship:server` 里的重启需要该用户在 sudo 下免密：
+
+```bash
+# /etc/sudoers.d/plan-todo-ship
+me ALL=(root) NOPASSWD: /usr/bin/systemctl restart plan-todo-list
+```
+
+**想连 `npm run build` 都自动推**：在根 `package.json` 加一条 `"postbuild": "node deploy/sync.mjs"` 即可，但本地调试、CI 构建也会触发推送，建议确认后再开。
+
+多项目同理：每个项目放自己的 `deploy/sync.config.json`，`appDir`、`service`、`appPort` 指向自己那一套，互不干扰。
+
+
 ### 实测记录
 
 这条路径已在 Linux x86_64 + Node 22 上跑过一遍：解压即可启动，`/api/health` 正常、首页 200、`/assets/*.js`、字体文件 200、`/records` 的 SPA 回落 200，首次启动自动建库（`plan.db` + WAL）。全程没有执行 `npm install`，也没有构建。

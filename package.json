@@ -8,7 +8,9 @@
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
-    "start": "npm --prefix server start"
+    "start": "npm --prefix server start",
+    "ship": "npm run build && node deploy/sync.mjs",
+    "ship:server": "npm run build && node deploy/sync.mjs --server --restart"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
