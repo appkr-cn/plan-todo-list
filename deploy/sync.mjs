@@ -126,13 +126,15 @@ run('ssh', [...SSH_BASE, SSH_TARGET, 'bash -s'], { input: remote });
 
 if (!DRY && cfg.appPort) {
   console.log('==> 健康检查');
-  const health = run('ssh', [
-    ...SSH_BASE,
-    SSH_TARGET,
-    `curl -fsS --max-time 5 http://127.0.0.1:${cfg.appPort}/api/health || true`,
-  ]);
+  // 重启后端口会有几秒不可用，远端循环探活，最多等 15 秒
+  const probe = `for i in $(seq 1 15); do
+  if out=$(curl -fsS --max-time 2 http://127.0.0.1:${cfg.appPort}/api/health 2>/dev/null); then echo "$out"; exit 0; fi
+  sleep 1
+done
+echo "(15 秒内无响应，看 journalctl -u ${cfg.service})"`;
+  const health = run('ssh', [...SSH_BASE, SSH_TARGET, probe]);
   const body = (health.stdout || '').trim();
-  console.log(`    ${body || '(无响应)'}`);
+  console.log(`    ${body}`);
 }
 
 console.log(`\n✔ 同步完成，用时 ${((Date.now() - t0) / 1000).toFixed(1)}s`);
