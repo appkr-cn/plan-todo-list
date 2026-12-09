@@ -8,3 +8,4 @@ server/data/*.db-shm
 *.log
 .vite/
 docs/screenshots/
+release/

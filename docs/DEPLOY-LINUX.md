@@ -13,6 +13,135 @@ Ubuntu / Debian / CentOS / Rocky 都可以，x64 与 arm64 都行：`better-sqli
 
 ---
 
+## 一台机器放多个项目：四条线隔离
+
+干净 Ubuntu 上最怕的是端口撞车、systemd 重名、依赖互相污染。这里按「一个项目 = 一个端口 + 一个目录 + 一个系统用户 + 一个 unit」固定下来，新增项目只是复制这套约定，不需要动已有项目。
+
+| 资源 | plan-todo-list | 第二个项目 | 说明 |
+| --- | --- | --- | --- |
+| 端口 | 3101 | 3102 | 每个项目独占一个，`3101-3199` 已在防火墙放行 |
+| 目录 | `/opt/apps/plan-todo-list` | `/opt/apps/blog` | 各自独立的 `node_modules`，依赖版本互不影响 |
+| 系统用户 | `app-plan-todo-list` | `app-blog` | 不能登录，只能读写自己目录 |
+| systemd | `plan-todo-list.service` | `blog.service` | unit 名即项目名，不会覆盖 |
+| 数据 | `/opt/apps/<name>/server/data` | 同规则 | 各项目自己的 SQLite，互不可见 |
+
+`deploy/` 下两个脚本把上面这套全自动做完：
+
+```bash
+# ① 系统准备，只跑一次（Node 22、git、ufw、时区、端口段）
+sudo bash deploy/init-ubuntu.sh
+
+# ② 上线第一个项目
+sudo bash deploy/new-app.sh plan-todo-list 3101 https://github.com/appkr-cn/plan-todo-list.git
+
+# ③ 上线第二个、第三个……换名字、换端口、换仓库即可
+sudo bash deploy/new-app.sh blog 3102 https://github.com/you/blog.git main
+```
+
+`new-app.sh` 依次做六件事，任何一步失败都会停下并打印原因：
+
+1. 检查端口是否已被占用、是否已有同名 unit；
+2. 建系统用户与 `/opt/apps/<name>`；
+3. `git clone`（目录已有代码则 `fetch` + `pull`）；
+4. 根 / `client` / `server` 分别安装依赖，有前端就 `npm run build`；
+5. 写 `/etc/systemd/system/<name>.service`（`PORT`、`TZ=Asia/Shanghai`、`Restart=always`）；
+6. 启动并轮询健康检查，打印本机与局域网地址。
+
+升级就是重跑同一条命令（不带仓库地址也行，目录里已有代码）：先 `git pull` 再重建再 `systemctl restart`，失败时旧进程已被新配置替换，可用 `journalctl -u <name>` 看现场。
+
+### 局域网怎么访问
+
+- **零配置**：`http://192.168.0.x:3101`、`:3102`，端口即项目，最不容易出错，推荐先用这个。
+- **想去掉端口**：装 Nginx，按 `server_name` 分发（`todo.lan` → 3101，`blog.lan` → 3102）。内网没有 DNS 时，在路由器加静态解析，或各客户端 `hosts` 加一行 `192.168.0.x todo.lan blog.lan`。
+- **不建议用路径前缀**（`/todo/`、`/blog/`）区分：每个项目都要改构建 `base` 并同步改接口前缀，项目越多越容易漏。
+
+### 冲突自查
+
+```bash
+ss -lntp | grep -E ':31[0-9]{2}'                 # 谁占了哪些端口
+systemctl list-units --type=service | grep -E 'app-|plan|blog'
+ls -1 /opt/apps                                   # 已部署的项目
+sudo bash deploy/new-app.sh myapp 3105            # 端口被占会直接报出来并退出
+```
+
+### 数据与备份按项目分别做
+
+```bash
+# 以 plan-todo-list 为例，其它项目把路径换成自己的
+mkdir -p /var/backups/plan-todo-list
+cp /opt/apps/plan-todo-list/server/data/plan.db* /var/backups/plan-todo-list/$(date +%F)/
+```
+
+---
+
+## 只部署构建产物：本机构建，服务器只跑运行时（推荐）
+
+不想在服务器上拉源码、装依赖、跑构建，就走这条：本机打完包，服务器只负责跑。产物体积小，升级时多数情况只需要覆盖 `dist`。
+
+**这里有个前提要说清楚**：这个项目的 `dist` 只是前端外壳，所有数据和接口都在 Node + SQLite 里。所以“只传 dist”能更新界面，但**后端进程必须存在**，否则页面打得开、数据全是空的。纯静态项目（没有接口）才可以只扔 dist 给 Nginx。
+
+### 1. 本机打包
+
+```bash
+npm run build
+node deploy/make-release.mjs
+```
+
+得到：
+
+```
+release/plan-todo-list-1.23.7/          23.8 MB   ← 可直接运行，无需 npm install
+release/plan-todo-list-1.23.7.tar.gz    10.0 MB
+```
+
+包内结构：
+
+```
+client/dist            前端产物
+server/src             后端代码（纯 JS，不用编译）
+server/node_modules    依赖，已剔除非 Linux 的原生模块
+run.sh                 启动脚本（TZ 与 PORT 已设好）
+```
+
+### 2. 传到服务器并跑起来
+
+```bash
+# 本机
+scp release/plan-todo-list-1.23.7.tar.gz me@192.168.0.x:/tmp/
+
+# 服务器
+sudo mkdir -p /opt/apps
+sudo tar -xzf /tmp/plan-todo-list-1.23.7.tar.gz -C /opt/apps
+sudo mv /opt/apps/plan-todo-list-1.23.7 /opt/apps/plan-todo-list
+
+# 跑系统用户（用户目录指到项目）
+sudo useradd --system --no-create-home --home-dir /opt/apps/plan-todo-list --shell /usr/sbin/nologin app-plan-todo-list
+sudo chown -R app-plan-todo-list:app-plan-todo-list /opt/apps/plan-todo-list
+
+# 先手工验证
+sudo -u app-plan-todo-list bash /opt/apps/plan-todo-list/run.sh
+```
+
+另开终端 `curl -s http://127.0.0.1:3101/api/health`，返回 `{"ok":true,...}` 即为通了。
+
+常驻直接复用 `deploy/plan-todo-list.service`（把 `WorkingDirectory` 保持 `/opt/apps/plan-todo-list` 即可）。
+
+### 3. 日常更新
+
+| 改了什么 | 怎么做 | 要不要重启 |
+| --- | --- | --- |
+| 只改前端 | 覆盖 `client/dist/`（`scp -r client/dist/* .../client/dist/`） | 不用，刷新页面即可 |
+| 后端代码 | 换 `server/src/`（+ `node_modules` 若有新依赖） | 要，`systemctl restart` |
+| 依赖版本 | 重新 `make-release`，整包替换（保留 `server/data`） | 要 |
+
+`server/data/` 里是数据库，**升级时永远不要覆盖**。
+
+### 实测记录
+
+这条路径已在 Linux x86_64 + Node 22 上跑过一遍：解压即可启动，`/api/health` 正常、首页 200、`/assets/*.js`、字体文件 200、`/records` 的 SPA 回落 200，首次启动自动建库（`plan.db` + WAL）。全程没有执行 `npm install`，也没有构建。
+
+---
+
 ## 方式 A：Node 单进程（推荐，最省事）
 
 Express 会自己托管 `client/dist`，3001 一个端口全包，前后端不用分开维护。
