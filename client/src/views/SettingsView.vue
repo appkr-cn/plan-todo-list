@@ -40,7 +40,7 @@ async function run(kind) {
 </script>
 
 <template>
-  <div class="page">
+  <div class="page page-form">
     <header class="page-head">
       <h1 class="page-title">设置</h1>
       <span class="page-meta">v{{ version }}</span>

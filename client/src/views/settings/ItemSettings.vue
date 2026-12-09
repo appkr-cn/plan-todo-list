@@ -91,7 +91,7 @@ async function remove() {
 </script>
 
 <template>
-  <div class="page">
+  <div class="page page-form">
     <SubHeader title="项目管理" action-text="新增" @action="openCreate" />
 
     <div v-if="!store.items.length" class="empty">还没有项目</div>

@@ -74,7 +74,7 @@ async function save() {
 </script>
 
 <template>
-  <div class="page">
+  <div class="page page-form">
     <SubHeader title="时段管理" action-text="保存" @action="save" />
 
     <div v-if="!store.items.length" class="empty">还没有项目，先到项目管理里添加</div>

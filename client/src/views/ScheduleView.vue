@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="page">
+  <div class="page page-form">
     <div v-if="!store.ready" class="sk-stack">
       <div class="sk" style="height: 24px; width: 40%; margin: 0 auto 18px" />
       <div v-for="i in 5" :key="i" class="sk" style="height: 98px" />
@@ -449,5 +449,12 @@ onBeforeUnmount(() => {
   color: #fff;
   font-size: 13px;
   white-space: nowrap;
+}
+/* ===== 桌面端：底栏胶囊留出空间 ===== */
+@media (min-width: 1024px) {
+  .page {
+    padding-top: var(--sp-8);
+    padding-bottom: 140px;
+  }
 }
 </style>

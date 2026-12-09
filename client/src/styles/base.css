@@ -1470,3 +1470,38 @@ li {
 :root:not([data-theme='paper']) .pgroup.is-void .inline-check {
   cursor: default;
 }
+/* ===== 平板与窄桌面（≥768px）：单列但放宽 ===== */
+@media (min-width: 768px) {
+  .page {
+    max-width: 680px;
+  }
+}
+
+/* ===== 桌面端（≥1024px）：内容区放宽 ===== */
+@media (min-width: 1024px) {
+  .page {
+    max-width: 1120px;
+    padding: var(--sp-8) var(--sp-8) 128px;
+  }
+
+  /* 表单型页面（日程、设置）只加宽不拆列，避免阅读行过长 */
+  .page.page-form {
+    max-width: 780px;
+  }
+
+}
+/* 旧纸主题：首页标题本来就是左对齐排版，宽屏下铺满一行 */
+@media (min-width: 1024px) {
+  :root[data-theme='paper'] .home .home-head {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  :root[data-theme='paper'] .home .status-go {
+    margin-left: 0;
+  }
+
+  :root[data-theme='paper'] .home .status-cells {
+    gap: 10px;
+  }
+}

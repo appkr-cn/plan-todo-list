@@ -157,4 +157,19 @@ async function open(record) {
   font-size: 12px;
   color: var(--text-3);
 }
+/* ===== 桌面端：两列卡片网格 ===== */
+@media (min-width: 1024px) {
+  .rec-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+
+  .rec-row {
+    min-height: 60px;
+    padding: 0 var(--sp-4);
+    border-radius: var(--r-md);
+    background: var(--bg-card);
+  }
+}
 </style>
