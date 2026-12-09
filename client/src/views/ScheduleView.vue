@@ -262,6 +262,11 @@ onBeforeUnmount(() => {
   padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
+/* 页头到首张卡片的留白：桌面与手机一致收紧到一半 */
+.page-head {
+  margin-bottom: 4px;
+}
+
 .periods {
   margin-top: var(--sp-3);
   border-top: 1px solid var(--line);
@@ -457,9 +462,5 @@ onBeforeUnmount(() => {
     padding-bottom: 140px;
   }
 
-  /* 宽屏首屏留白收紧：标题到首张卡片的距离减半 */
-  .page-head {
-    margin-bottom: 4px;
-  }
 }
 </style>
