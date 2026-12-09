@@ -1,0 +1,23 @@
+[Unit]
+Description=plan-todo-list (五时段日程打卡)
+Documentation=https://github.com/appkr-cn/plan-todo-list
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=plan
+Group=plan
+WorkingDirectory=/opt/plan-todo-list
+Environment=NODE_ENV=production
+Environment=PORT=3001
+# 应用按服务器本地日期判断“今天”，必须锁定时区
+Environment=TZ=Asia/Shanghai
+ExecStart=/usr/bin/node server/src/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
