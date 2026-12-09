@@ -1,5 +1,13 @@
 # 变更记录
 
+## v1.23.3 — 2026-12-09
+
+### 调整
+
+- `better-sqlite3` 从 `^11.8.1` 升到 `^13.2.0`。13 起改用 Node-API 预编译（`prebuilds/win32-x64.node` 这类按平台命名的单文件），不再绑定 Node 的 `NODE_MODULE_VERSION`：本机 Node 24.19.0 直接加载成功（`modules=137`），不用装 VS 编译工具，也不用 rebuild。
+- 之前 Node 24 上会报 `NODE_MODULE_VERSION 127 vs 137`（11.x 是按 Node 22 编译的），现在这条限制解除，README 的运行环境放宽到 Node 20 / 22 / 24。
+- `tools/e2e.mjs` 同步修正三处过时选择器：`.check-row` → `.inline-check`（v1.22 打卡行改名后测试就没再通过）、`.item-row` → `.item-card`、删除项目改为「卡片 → 编辑弹层 → 删除项目 → 确认」两步；新增项目只填名称（`item_key` 现在由服务端分配，不再手填）。修完 18 步全流程通过。
+- 升级后实测：`/api/health`、`/api/bootstrap` 正常读到既有库（g31、5 时段、16 项目），e2e 创建 → 打卡 → 归档 → 记录 → 设置全流程通过，测试数据跑完已还原。
 ## v1.23.2 — 2026-12-08
 
 ### 清理

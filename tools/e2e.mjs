@@ -110,7 +110,7 @@ try {
   const pathname = await page.evaluate(() => location.pathname);
   log(`生成成功，跳转到 ${pathname}`);
   assert(pathname === '/schedule', '生成后应进入日程打卡页');
-  const totalChecks = await count('.check-row');
+  const totalChecks = await count('.inline-check');
   log(`打卡清单共 ${totalChecks} 项`);
   assert(totalChecks === 3, '应按所选生成 3 个打卡项');
   await shot('06-schedule');
@@ -121,11 +121,11 @@ try {
   log('时段小结已输入并触发自动保存');
 
   /* 9. 逐项打卡 → 全部完成后自动归档 */
-  let rest = await page.$$('.check-row:not(.done)');
+  let rest = await page.$$('.inline-check:not(.done)');
   while (rest.length) {
     await rest[0].click();
     await wait(260);
-    rest = await page.$$('.check-row:not(.done)');
+    rest = await page.$$('.inline-check:not(.done)');
   }
   await page.waitForSelector('.archived');
   log('全部打卡完成，页面显示「已归入记录」');
@@ -185,12 +185,11 @@ try {
   await page.click('.sub-head .back');
   await page.waitForSelector('.row');
   await page.click('a[href="/settings/items"]');
-  await page.waitForSelector('.item-row');
+  await page.waitForSelector('.item-card');
   await clickText('.sub-action', '新增');
   await page.waitForSelector('.field .input');
   const inputs = await page.$$('.field .input');
   await inputs[0].type('测试项目');
-  await inputs[1].type('e2e_test');
   await clickText('.sheet-foot .btn', '保存');
   await page.waitForFunction(() => !document.querySelector('.sheet'));
   await wait(300);
@@ -201,14 +200,17 @@ try {
   assert(hasNew, '项目管理应出现新增项目');
   await shot('13-item-settings');
 
-  /* 15. 删除刚建的项目 */
+  /* 15. 删除刚建的项目：卡片 → 编辑弹层 → 删除项目 → 确认 */
   await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('.item-row')];
-    const target = rows.find((r) => r.textContent.includes('测试项目'));
-    target?.querySelector('.item-del')?.click();
+    const cards = [...document.querySelectorAll('.item-card')];
+    const target = cards.find((r) => r.textContent.includes('测试项目'));
+    target?.querySelector('.item-edit')?.click();
   });
-  await page.waitForSelector('.sheet');
-  await clickText('.sheet-foot .btn', '删除');
+  await page.waitForSelector('.sheet .link-danger');
+  await page.click('.sheet .link-danger');
+  await page.waitForSelector('.sheet .btn-danger');
+  await wait(300);
+  await page.click('.sheet .btn-danger');
   await page.waitForFunction(() => !document.querySelector('.sheet'));
   await wait(300);
   const gone = await page.evaluate(

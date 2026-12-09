@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <sub>Vue 3 · Vite · Pinia · Express · SQLite &nbsp;·&nbsp; v1.23.2 &nbsp;·&nbsp; Node 20 / 22</sub>
+  <sub>Vue 3 · Vite · Pinia · Express · SQLite &nbsp;·&nbsp; v1.23.3 &nbsp;·&nbsp; Node 20 / 22 / 24</sub>
 </p>
 
 ---
@@ -120,7 +120,7 @@ tools/e2e.mjs           端到端自测脚本
 
 ## 快速开始
 
-环境：Node 20–22、npm 9+。Node 24 上 `better-sqlite3` 的预编译包 ABI 不匹配，需要先 `npm --prefix server rebuild better-sqlite3`，或换回 Node 22 运行。
+环境：Node 20 及以上、npm 9+（20 / 22 / 24 都验过）。`better-sqlite3` 13 起改用 Node-API 预编译包，换 Node 大版本不需要重新编译。
 
 ```bash
 # 安装依赖（根 / server / client 三处）
@@ -200,11 +200,11 @@ node tools/e2e.mjs   # 真实 Chrome：创建 → 打卡 → 归档 → 记录 �
 ## 常见问题
 
 - **`npm run dev` 报 `spawn cmd.exe ENOENT`**：个别 Windows 环境里 concurrently 拉不起子进程，开两个终端分别跑 `npm --prefix server run dev` 和 `npm --prefix client run dev` 即可。
-- **后端启动报 `NODE_MODULE_VERSION` 不匹配**：`better-sqlite3` 是按某个 Node 大版本编译的，换过 Node 之后执行 `npm --prefix server rebuild better-sqlite3`，或切回原来的版本。
+- **后端启动报 `NODE_MODULE_VERSION` 不匹配**：只有 `better-sqlite3` ≤ 11 的旧版本会这样（按 Node ABI 编译）。13 起是 Node-API 预编译，不会再出现；如果从旧版拉下来碰到，删掉 `server/node_modules` 重装一次即可。
 - **端口被占用**：`Get-NetTCPConnection -LocalPort 5173 -State Listen` 查到占用进程后结束它，或给后端换 `PORT`。
 
 ---
 
 ## 变更记录
 
-逐版本的改动与实测数字见 [CHANGELOG.md](./CHANGELOG.md)，当前版本 `1.23.2`。
+逐版本的改动与实测数字见 [CHANGELOG.md](./CHANGELOG.md)，当前版本 `1.23.3`。
