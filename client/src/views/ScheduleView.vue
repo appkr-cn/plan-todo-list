@@ -456,5 +456,10 @@ onBeforeUnmount(() => {
     padding-top: var(--sp-8);
     padding-bottom: 140px;
   }
+
+  /* 宽屏首屏留白收紧：标题到首张卡片的距离减半 */
+  .page-head {
+    margin-bottom: 4px;
+  }
 }
 </style>
