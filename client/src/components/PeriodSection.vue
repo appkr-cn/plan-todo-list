@@ -72,7 +72,6 @@ onBeforeUnmount(() => {
     class="pgroup"
     :class="[period.voided ? 'is-void' : `is-${period.status}`, { 'is-bare': bare || placeholder, 'is-blank': placeholder }]"
   >
-    <span class="ticket-perf" aria-hidden="true" />
     <span v-if="pendingId && pendingId === period.id" class="void-progress" aria-hidden="true" />
     <span v-if="undoingId && undoingId === period.id" class="void-progress is-restore" aria-hidden="true" />
     <span v-if="period.voided" class="void-stamp" :class="{ 'is-lifting': undoingId === period.id }" aria-hidden="true">VOID</span>
@@ -154,8 +153,7 @@ onBeforeUnmount(() => {
 
 /* 票根专用的几块结构，默认不参与布局，只在纸刊主题里展开 */
 .ticket-bar,
-.ticket-tear,
-.ticket-perf {
+.ticket-tear {
   display: none;
 }
 

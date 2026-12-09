@@ -334,17 +334,14 @@ li {
   box-shadow: none;
 }
 
-/* 卡面单独铺在一层上，靠 mask 挖出三个真缺口：顶部凹口 + 左右撕口 */
+/* 卡面单独铺在一层上，靠 mask 挖出顶部凹口 */
 :root[data-theme='paper'] .pgroup::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  --tear-y: 72.8px;
   --mask-layers:
     linear-gradient(#000, #000),
-    radial-gradient(circle 11px at 0 var(--tear-y), #0000 10.5px, #000 11px),
-    radial-gradient(circle 11px at 100% var(--tear-y), #0000 10.5px, #000 11px),
     radial-gradient(circle at 50% 0, #0000 13.5px, #000 14px);
   border-radius: 20px;
   background: var(--bg-card);
@@ -378,22 +375,6 @@ li {
   border: 1px solid var(--line-strong);
   border-top: 0;
   background: transparent;
-  pointer-events: none;
-}
-
-/* 左右两排打孔：页面底色的半圆压在卡边上，把描边「咬」断 */
-:root[data-theme='paper'] .ticket-perf {
-  display: block;
-  position: absolute;
-  top: 26px;
-  bottom: 26px;
-  left: 0;
-  width: 100%;
-  background-image:
-    radial-gradient(circle 3px at 3px 10px, var(--bg-page) 96%, transparent 100%),
-    radial-gradient(circle 3px at calc(100% - 3px) 10px, var(--bg-page) 96%, transparent 100%);
-  background-size: 100% 20px;
-  background-repeat: repeat-y;
   pointer-events: none;
 }
 
@@ -730,43 +711,13 @@ li {
   font-size: 13px;
 }
 
-/* 撕口：一条虚线 + 两侧咬进卡边的大缺口 */
+/* 撕口：一条虚线横贯票面 */
 :root[data-theme='paper'] .ticket-tear {
   display: block;
   position: relative;
   height: 1px;
   margin: 10px 0 8px;
   border-top: 1px dashed rgba(17, 17, 16, 0.26);
-}
-
-/* 撕口两侧的缺口：卡面已被 mask 挖穿，这里只留卡内那半圈弧线 */
-:root[data-theme='paper'] .ticket-tear::before,
-:root[data-theme='paper'] .ticket-tear::after {
-  content: '';
-  position: absolute;
-  top: -11px;
-  width: 11px;
-  height: 22px;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-}
-
-:root[data-theme='paper'] .ticket-tear::before {
-  left: -18px;
-  border-left: 0;
-  border-radius: 0 11px 11px 0;
-}
-
-:root[data-theme='paper'] .ticket-tear::after {
-  right: -18px;
-  border-right: 0;
-  border-radius: 11px 0 0 11px;
-}
-
-/* 单项只读票根：两侧弧线一并收掉 */
-:root[data-theme='paper'] .pgroup.is-bare .ticket-tear::before,
-:root[data-theme='paper'] .pgroup.is-bare .ticket-tear::after {
-  display: none;
 }
 
 /* 小结写成「票面手写备注」：无框无线，落笔时才浮出一条墨线 */
@@ -1432,7 +1383,6 @@ li {
 :root:not([data-theme='paper']) .ticket-code,
 :root:not([data-theme='paper']) .ticket-time,
 :root:not([data-theme='paper']) .ticket-tear,
-:root:not([data-theme='paper']) .ticket-perf,
 :root:not([data-theme='paper']) .void-stamp {
   display: none;
 }
