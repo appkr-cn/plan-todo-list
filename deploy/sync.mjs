@@ -69,6 +69,12 @@ const remoteDist = `/tmp/ptl-dist-${stamp}.tgz`;
 const serverTgz = path.join(os.tmpdir(), `ptl-server-${stamp}.tgz`);
 const remoteServer = `/tmp/ptl-server-${stamp}.tgz`;
 
+const pkgVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+let gitRev = '';
+const g = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' });
+if (g.status === 0) gitRev = (g.stdout || '').trim();
+const versionLine = `v${pkgVersion} ${gitRev} ${new Date().toISOString()}`;
+
 const t0 = Date.now();
 console.log(`==> 打包前端 ${distDir}`);
 run('tar', ['-czf', distTgz, '-C', distDir, '.']);
@@ -118,6 +124,8 @@ sudo systemctl restart ${cfg.service}
 `
     : ''
 }
+printf '%s\n' '${versionLine}' > ${APP_DIR}/VERSION
+echo "--- 线上版本：$(cat ${APP_DIR}/VERSION)"
 echo "--- dist 文件数：$(find client/dist -type f | wc -l)"
 `;
 
