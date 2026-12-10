@@ -165,20 +165,4 @@ function onMask() {
     transform: none;
   }
 }
-
-@media (min-width: 640px) {
-  .mask {
-    align-items: center;
-  }
-
-  .sheet {
-    border-radius: var(--r-xl);
-    max-height: 84vh;
-  }
-
-  .sheet-enter-active .sheet,
-  .sheet-leave-active .sheet {
-    transform-origin: 50% 50%;
-  }
-}
 </style>

@@ -455,12 +455,4 @@ onBeforeUnmount(() => {
   font-size: 13px;
   white-space: nowrap;
 }
-/* ===== 桌面端：底栏胶囊留出空间 ===== */
-@media (min-width: 1024px) {
-  .page {
-    padding-top: var(--sp-8);
-    padding-bottom: 140px;
-  }
-
-}
 </style>

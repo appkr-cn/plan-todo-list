@@ -35,10 +35,11 @@ const activePath = computed(() => route.path);
 <style scoped>
 .tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
+  left: 50%;
   bottom: 0;
   z-index: 40;
+  width: min(560px, 100%);
+  transform: translateX(-50%);
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--tab-bg);
   backdrop-filter: saturate(180%) blur(20px);
@@ -74,22 +75,5 @@ const activePath = computed(() => route.path);
 
 .tab.active {
   color: var(--text);
-}
-/* ===== 桌面端：底部标签收成居中胶囊 ===== */
-@media (min-width: 768px) {
-  .tabbar {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    bottom: 20px;
-    width: 420px;
-    border-radius: 22px;
-    box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(0, 0, 0, 0.45);
-  }
-
-  .tabbar-inner {
-    max-width: none;
-    height: 56px;
-  }
 }
 </style>

@@ -758,39 +758,4 @@ const recentTotal = computed(() => {
 :root[data-theme='paper'] .lv-full {
   box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.45);
 }
-/* ===== 桌面端：左月历，右状态条 + 连续打卡 ===== */
-@media (min-width: 1024px) {
-  .home {
-    display: grid;
-    grid-template-columns: 396px minmax(0, 1fr);
-    column-gap: var(--sp-8);
-    align-items: start;
-  }
-
-  .home .home-head {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: 100%;
-    max-width: 640px;
-  }
-
-  .home .month {
-    grid-column: 1;
-    grid-row: 2 / span 2;
-    margin-top: 0;
-  }
-
-  .home .status-bar,
-  .home .create-bar {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: start;
-  }
-
-  .home .insight {
-    grid-column: 2;
-    grid-row: 3;
-    margin-top: var(--sp-4);
-  }
-}
 </style>
