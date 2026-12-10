@@ -1,5 +1,11 @@
 # 变更记录
 
+## v1.23.13 — 2026-12-10
+
+### 调整
+
+- provision.sh 修 Node 路径探测（/usr/local/bin 优先、PATH 兜底）；AGENTS 写明只用本项目 ship/release；service 模板标注正源
+
 ## v1.23.12 — 2026-12-10
 
 ### 调整

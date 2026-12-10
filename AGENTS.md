@@ -107,6 +107,7 @@ npm run ship       # 构建 + 推前端到服务器
 - 形态：单进程，后端托管 `client/dist`，服务器只开 3101。
 - 服务器路径 `/opt/apps/plan-todo-list`，服务 `plan-todo-list.service`，数据在 `server/data`（覆盖部署时不动）。
 - 服务器不构建、不装依赖；产物由本机 `npm run ship` / `npm run ship:server` 推送。
+- 发布**只用本项目脚本**：`npm run ship`（只推产物）、`npm run release`（发版）。`_shipkit` 的 `ship.mjs` / `release.mjs` 是给其他项目用的——配置字段不同、且不写 CHANGELOG，混用会出现两套配置打架。
 - 应用没有登录体系，只在内网用，不要直接映射到公网。
 
 ## 11. 禁止事项

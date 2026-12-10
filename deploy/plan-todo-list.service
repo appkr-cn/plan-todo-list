@@ -1,4 +1,5 @@
 # 归档副本：权威版本在服务器 /etc/systemd/system/plan-todo-list.service
+# unit 的正源是 _shipkit/provision.sh 里的 heredoc，改那边要同步这份
 # 建立新服务器时用，改完记得 systemctl daemon-reload
 [Unit]
 Description=plan-todo-list (五时段日程打卡)
