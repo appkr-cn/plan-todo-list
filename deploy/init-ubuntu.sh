@@ -39,4 +39,4 @@ echo "    时区    $(timedatectl show -p Timezone --value)"
 echo "    项目根  /opt/apps"
 echo "    端口段  3101-3199（每个项目一个，互相不冲突）"
 echo
-echo "下一步：sudo bash deploy/new-app.sh <项目名> <端口> <git地址>"
+echo "下一步：sudo bash /opt/apps/provision.sh <项目名> <端口>"

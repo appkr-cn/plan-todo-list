@@ -1,3 +1,5 @@
+# 归档副本：权威版本在服务器 /etc/systemd/system/plan-todo-list.service
+# 建立新服务器时用，改完记得 systemctl daemon-reload
 [Unit]
 Description=plan-todo-list (五时段日程打卡)
 Documentation=https://github.com/appkr-cn/plan-todo-list
@@ -6,14 +8,14 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=plan
-Group=plan
-WorkingDirectory=/opt/plan-todo-list
+User=app-plan-todo-list
+Group=app-plan-todo-list
+WorkingDirectory=/opt/apps/plan-todo-list
 Environment=NODE_ENV=production
 Environment=PORT=3101
 # 应用按服务器本地日期判断“今天”，必须锁定时区
 Environment=TZ=Asia/Shanghai
-ExecStart=/usr/bin/node server/src/index.js
+ExecStart=/usr/local/bin/node server/src/index.js
 Restart=always
 RestartSec=3
 NoNewPrivileges=true

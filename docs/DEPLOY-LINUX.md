@@ -25,29 +25,23 @@ Ubuntu / Debian / CentOS / Rocky 都可以，x64 与 arm64 都行：`better-sqli
 | systemd | `plan-todo-list.service` | `blog.service` | unit 名即项目名，不会覆盖 |
 | 数据 | `/opt/apps/<name>/server/data` | 同规则 | 各项目自己的 SQLite，互不可见 |
 
-`deploy/` 下两个脚本把上面这套全自动做完：
+`deploy/init-ubuntu.sh` 负责系统准备，只跑一次（Node 22、git、ufw、时区、端口段）：
 
 ```bash
-# ① 系统准备，只跑一次（Node 22、git、ufw、时区、端口段）
 sudo bash deploy/init-ubuntu.sh
-
-# ② 上线第一个项目
-sudo bash deploy/new-app.sh plan-todo-list 3101 https://github.com/appkr-cn/plan-todo-list.git
-
-# ③ 上线第二个、第三个……换名字、换端口、换仓库即可
-sudo bash deploy/new-app.sh blog 3102 https://github.com/you/blog.git main
 ```
 
-`new-app.sh` 依次做六件事，任何一步失败都会停下并打印原因：
+之后每个新项目用 `_shipkit/provision.sh` 在服务器建壳（用户、目录、unit），**不在服务器拉源码、不装依赖**——树莓派 1GB 内存经不起 `npm install`，构建一律在本机做：
 
-1. 检查端口是否已被占用、是否已有同名 unit；
-2. 建系统用户与 `/opt/apps/<name>`；
-3. `git clone`（目录已有代码则 `fetch` + `pull`）；
-4. 根 / `client` / `server` 分别安装依赖，有前端就 `npm run build`；
-5. 写 `/etc/systemd/system/<name>.service`（`PORT`、`TZ=Asia/Shanghai`、`Restart=always`）；
-6. 启动并轮询健康检查，打印本机与局域网地址。
+```bash
+# 服务器：给新项目建壳，不启动
+sudo bash /opt/apps/provision.sh <name> <port>
 
-升级就是重跑同一条命令（不带仓库地址也行，目录里已有代码）：先 `git pull` 再重建再 `systemctl restart`，失败时旧进程已被新配置替换，可用 `journalctl -u <name>` 看现场。
+# 本机：构建并推产物上去
+node D:/Projects/_shipkit/ship.mjs --dir D:/Projects/<项目路径>
+```
+
+早期还有一个 `new-app.sh`，会在服务器上 `git clone` + `npm install` + `npm run build`，已经因为内存不足（OOM）停用，归档在 `D:/Projects/_shipkit/legacy/`。
 
 ### 局域网怎么访问
 
@@ -61,7 +55,7 @@ sudo bash deploy/new-app.sh blog 3102 https://github.com/you/blog.git main
 ss -lntp | grep -E ':31[0-9]{2}'                 # 谁占了哪些端口
 systemctl list-units --type=service | grep -E 'app-|plan|blog'
 ls -1 /opt/apps                                   # 已部署的项目
-sudo bash deploy/new-app.sh myapp 3105            # 端口被占会直接报出来并退出
+sudo bash /opt/apps/provision.sh myapp 3105       # 端口被占会直接报错退出
 ```
 
 ### 数据与备份按项目分别做
@@ -82,9 +76,11 @@ cp /opt/apps/plan-todo-list/server/data/plan.db* /var/backups/plan-todo-list/$(d
 
 ### 1. 本机打包
 
+> 这条 tarball 路线已归档，日常发版直接用下面第 4 节的 `npm run ship`。
+
 ```bash
 npm run build
-node deploy/make-release.mjs
+node D:/Projects/_shipkit/legacy/make-release.mjs
 ```
 
 得到：
@@ -132,7 +128,7 @@ sudo -u app-plan-todo-list bash /opt/apps/plan-todo-list/run.sh
 | --- | --- | --- |
 | 只改前端 | 覆盖 `client/dist/`（`scp -r client/dist/* .../client/dist/`） | 不用，刷新页面即可 |
 | 后端代码 | 换 `server/src/`（+ `node_modules` 若有新依赖） | 要，`systemctl restart` |
-| 依赖版本 | 重新 `make-release`，整包替换（保留 `server/data`） | 要 |
+| 依赖版本 | `npm run ship:server -- --deps` 重装依赖，或整包替换（保留 `server/data`） | 要 |
 
 `server/data/` 里是数据库，**升级时永远不要覆盖**。
 
@@ -279,19 +275,20 @@ journalctl -u plan-todo-list -f
 ### 1. 前端与服务端分别就位
 
 ```bash
-cd /opt/plan-todo-list
+cd /opt/apps/plan-todo-list
 npm install --prefix server
 npm install --prefix client
 npm run build
 
 # Nginx 用 www-data 读文件，确保可读
-sudo chmod -R a+rX /opt/plan-todo-list/client/dist
+sudo chmod -R a+rX /opt/apps/plan-todo-list/client/dist
 ```
 
 ### 2. Nginx 站点
 
 ```bash
-sudo cp deploy/nginx-site.conf /etc/nginx/conf.d/plan-todo.conf
+# 示例配置已归档：本机 D:/Projects/_shipkit/legacy/nginx-site.conf，先 scp 到服务器 /tmp/
+sudo cp /tmp/nginx-site.conf /etc/nginx/conf.d/plan-todo.conf
 sudo nano /etc/nginx/conf.d/plan-todo.conf     # 改 server_name 和 root
 sudo nginx -t && sudo systemctl reload nginx
 ```

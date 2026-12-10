@@ -82,7 +82,7 @@ deploy/sync.config.json      # 含服务器地址
 *.log
 ```
 
-`CHANGELOG.md`、`docs/`、`deploy/*.sh`、`deploy/*.mjs`、`deploy/*.service`、`deploy/nginx-site.conf` 都入库。
+`CHANGELOG.md`、`docs/`、`deploy/*.sh`、`deploy/*.mjs`、`deploy/*.service` 都入库。
 
 ## 发版流程
 

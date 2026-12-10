@@ -48,7 +48,7 @@
 | 前端 | `client/` | Vue 3 + Vite，dev 在 5101，产物 `client/dist` |
 | 后端 | `server/` | Express + better-sqlite3，dev 在 3101 |
 | 数据 | `server/data/plan.db` | SQLite（WAL），首次启动自动建表 |
-| 部署 | `deploy/` | 构建打包、同步脚本、systemd / nginx 模板 |
+| 部署 | `deploy/` | 构建打包、同步脚本、systemd 模板 |
 
 ```
 client/src/
