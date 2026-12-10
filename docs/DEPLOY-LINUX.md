@@ -1,6 +1,6 @@
 # Linux 部署（dist 上线）
 
-这套应用只有两个东西要跑：**一个 Node 进程**（Express，端口 3001，同时提供 `/api/*` 和可选地托管前端）和**一个 SQLite 文件**（`server/data/plan.db`）。所谓“dist 上线”，本质是把 `client/dist` 交给 Nginx 或 Express 其中一个去发。
+这套应用只有两个东西要跑：**一个 Node 进程**（Express，端口 3101，同时提供 `/api/*` 和可选地托管前端）和**一个 SQLite 文件**（`server/data/plan.db`）。所谓“dist 上线”，本质是把 `client/dist` 交给 Nginx 或 Express 其中一个去发。
 
 Ubuntu / Debian / CentOS / Rocky 都可以，x64 与 arm64 都行：`better-sqlite3@13` 自带全平台预编译（`linux-x64.node`、`linux-arm64.node`、`linuxmusl-*`），**不需要装 python、gcc、node-gyp**。
 
@@ -196,7 +196,7 @@ me ALL=(root) NOPASSWD: /usr/bin/systemctl restart plan-todo-list
 
 ## 方式 A：Node 单进程（推荐，最省事）
 
-Express 会自己托管 `client/dist`，3001 一个端口全包，前后端不用分开维护。
+Express 会自己托管 `client/dist`，3101 一个端口全包，前后端不用分开维护。
 
 ### 1. 装 Node 与 git
 
@@ -233,14 +233,14 @@ ls -lh client/dist       # 有 index.html 和 assets/ 就对了
 
 ```bash
 cd /opt/plan-todo-list
-PORT=3001 TZ=Asia/Shanghai node server/src/index.js
+PORT=3101 TZ=Asia/Shanghai node server/src/index.js
 ```
 
 另开一个终端：
 
 ```bash
-curl -s http://127.0.0.1:3001/api/health      # {"ok":true,"today":"2026-12-09"}
-curl -sI http://127.0.0.1:3001/ | head -1     # HTTP/1.1 200 OK
+curl -s http://127.0.0.1:3101/api/health      # {"ok":true,"today":"2026-12-09"}
+curl -sI http://127.0.0.1:3101/ | head -1     # HTTP/1.1 200 OK
 ```
 
 都通了再 Ctrl+C，交给 systemd。
@@ -258,7 +258,7 @@ sudo systemctl enable --now plan-todo-list
 sudo systemctl status plan-todo-list --no-pager
 ```
 
-`deploy/plan-todo-list.service` 里已经写好 `TZ=Asia/Shanghai`、`PORT=3001`、`Restart=always`。日志：
+`deploy/plan-todo-list.service` 里已经写好 `TZ=Asia/Shanghai`、`PORT=3101`、`Restart=always`。日志：
 
 ```bash
 journalctl -u plan-todo-list -f
@@ -266,9 +266,9 @@ journalctl -u plan-todo-list -f
 
 ### 5. 放开端口 / 套 Nginx
 
-只想内网用：`sudo ufw allow 3001/tcp`（或 firewalld 对应命令），浏览器访问 `http://服务器IP:3001`。
+只想内网用：`sudo ufw allow 3101/tcp`（或 firewalld 对应命令），浏览器访问 `http://服务器IP:3101`。
 
-要域名和 HTTPS：用下面的方式 B 的 Nginx 配置反代到 3001，3001 不要对外暴露。
+要域名和 HTTPS：用下面的方式 B 的 Nginx 配置反代到 3101，3101 不要对外暴露。
 
 ---
 
@@ -300,11 +300,11 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### 3. Node 只跑 API
 
-systemd unit 不用换，3001 上照跑即可；Nginx 负责 80/443。
+systemd unit 不用换，3101 上照跑即可；Nginx 负责 80/443。
 
 ```bash
 sudo systemctl status plan-todo-list
-curl -s http://127.0.0.1:3001/api/health
+curl -s http://127.0.0.1:3101/api/health
 ```
 
 ### 4. 证书
@@ -358,7 +358,7 @@ npm install --prefix client
 npm run build
 
 sudo systemctl start plan-todo-list
-curl -s http://127.0.0.1:3001/api/health
+curl -s http://127.0.0.1:3101/api/health
 ```
 
 回滚同理：`git checkout` 到上一个 tag，重新 `npm run build` 再起。
@@ -384,12 +384,12 @@ crontab -e
 | 刷新子路由 404 | 缺少 SPA 回落 | Nginx 加 `try_files $uri $uri/ /index.html;` |
 | 早上 8 点前打卡记到昨天 | 没设时区 | unit 里补 `Environment=TZ=Asia/Shanghai`，重启服务 |
 | `NODE_MODULE_VERSION` 报错 | Node 版本与依赖不匹配 | 用 Node 20/22/24，重跑 `npm install --prefix server` |
-| 端口被占 | 3001 已有进程 | `ss -lntp | grep 3001`，或改 `PORT=` |
+| 端口被占 | 3101 已有进程 | `ss -lntp | grep 3101`，或改 `PORT=` |
 
 **接口自检清单**
 
 ```bash
-curl -s http://127.0.0.1:3001/api/health
-curl -s http://127.0.0.1:3001/api/bootstrap | head -c 200
-curl -s http://127.0.0.1:3001/api/records?limit=3 | head -c 200
+curl -s http://127.0.0.1:3101/api/health
+curl -s http://127.0.0.1:3101/api/bootstrap | head -c 200
+curl -s http://127.0.0.1:3101/api/records?limit=3 | head -c 200
 ```

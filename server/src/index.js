@@ -8,7 +8,7 @@ import * as svc from './services.js';
 import { ensureSeed, restoreSeed, clearAll } from './seed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.env.PORT) || 3001;
+const PORT = Number(process.env.PORT) || 3101;
 
 const app = express();
 app.use(cors());

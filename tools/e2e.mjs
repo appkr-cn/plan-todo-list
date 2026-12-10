@@ -1,6 +1,6 @@
 /**
  * 端到端自测：用真实 Chrome 走一遍 创建 → 打卡 → 归档 → 记录 → 设置。
- * 运行：node tools/e2e.mjs  （需要 API 已在 http://localhost:3001 启动）
+ * 运行：node tools/e2e.mjs  （需要 API 已在 http://localhost:3101 启动）
  */
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const CHROME =
   process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const BASE = process.env.BASE || 'http://localhost:3001';
+const BASE = process.env.BASE || 'http://localhost:3101';
 const OUT = path.resolve('docs/screenshots');
 fs.mkdirSync(OUT, { recursive: true });
 

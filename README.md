@@ -99,13 +99,13 @@
 ## 目录结构
 
 ```
-client/                 前端（Vite，开发端口 5173）
+client/                 前端（Vite，开发端口 5101）
   public/fonts/         自托管的更纱等宽字体，旧纸主题用
   src/components/       时段卡、勾选项、弹层、图标等
   src/views/            首页 / 日程 / 记录 / 设置 + 设置子页
   src/stores/app.js     Pinia 全局状态与接口调用
   src/styles/           tokens.css（主题变量）、base.css（基础样式）
-server/                 后端（端口 3001）
+server/                 后端（端口 3101）
   src/db.js             建表与结构迁移
   src/services.js       业务查询与写入
   src/seed.js           示例数据、恢复与清空
@@ -128,12 +128,12 @@ npm install
 npm --prefix server install
 npm --prefix client install
 
-# 开发：后端 3001 + 前端 5173，前端已把 /api 代理到后端
+# 开发：后端 3101 + 前端 5101，前端已把 /api 代理到后端
 npm run dev
 
 # 生产：构建前端后由后端统一托管
 npm run build
-npm start          # http://localhost:3001
+npm start          # http://localhost:3101
 ```
 
 首次启动会在 `server/data/` 建库，并写入一套示例时段与项目，装完就能点。
@@ -142,10 +142,10 @@ npm start          # http://localhost:3001
 
 | 变量 | 位置 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `PORT` | 后端环境变量 | `3001` | 后端监听端口，生产托管同端口 |
+| `PORT` | 后端环境变量 | `3101` | 后端监听端口，生产托管同端口 |
 | `VITE_API_BASE` | 前端构建环境变量 | `/api` | 前后端分开部署时指定接口前缀 |
 
-开发代理写在 `client/vite.config.js`，`/api` 指向 `http://localhost:3001`。
+开发代理写在 `client/vite.config.js`，`/api` 指向 `http://localhost:3101`。
 
 ---
 
@@ -201,7 +201,7 @@ node tools/e2e.mjs   # 真实 Chrome：创建 → 打卡 → 归档 → 记录 �
 
 - **`npm run dev` 报 `spawn cmd.exe ENOENT`**：个别 Windows 环境里 concurrently 拉不起子进程，开两个终端分别跑 `npm --prefix server run dev` 和 `npm --prefix client run dev` 即可。
 - **后端启动报 `NODE_MODULE_VERSION` 不匹配**：只有 `better-sqlite3` ≤ 11 的旧版本会这样（按 Node ABI 编译）。13 起是 Node-API 预编译，不会再出现；如果从旧版拉下来碰到，删掉 `server/node_modules` 重装一次即可。
-- **端口被占用**：`Get-NetTCPConnection -LocalPort 5173 -State Listen` 查到占用进程后结束它，或给后端换 `PORT`。
+- **端口被占用**：`Get-NetTCPConnection -LocalPort 5101 -State Listen` 查到占用进程后结束它，或给后端换 `PORT`。
 
 ---
 

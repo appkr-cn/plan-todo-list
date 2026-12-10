@@ -10,7 +10,7 @@ User=plan
 Group=plan
 WorkingDirectory=/opt/plan-todo-list
 Environment=NODE_ENV=production
-Environment=PORT=3001
+Environment=PORT=3101
 # 应用按服务器本地日期判断“今天”，必须锁定时区
 Environment=TZ=Asia/Shanghai
 ExecStart=/usr/bin/node server/src/index.js
