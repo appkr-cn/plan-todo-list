@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// 一条命令发布：升版本 → 构建 → 提交并推 GitHub → 构建产物同步服务器
-//   npm run release                      默认：patch 升版本，推 GitHub，同步前端到服务器
-//   npm run release -- --server          连后端一起同步并重启服务
-//   npm run release -- --no-ship         只推 GitHub，不动服务器
-//   npm run release -- --no-bump         不升版本（只提交推送）
-//   npm run release -- --dry-run         只打印将执行的动作
+// 一条命令发布：门禁 → tag 查重 → 构建 → 升版本 → 提交并推 GitHub → 产物同步服务器
+//   npm run release                          默认：patch 升版本，推 GitHub，同步前端到服务器
+//   npm run release -- --major / --minor     升 major / minor 版本位
+//   npm run release -- --server               连后端一起同步并重启服务
+//   npm run release -- --no-ship              只推 GitHub，不动服务器
+//   npm run release -- --no-bump              不升版本（只提交推送）
+//   npm run release -- --dry-run              只打印将执行的动作
 //   npm run release -- --message "改了首页两列"   写进 CHANGELOG 与提交信息
 
 import fs from 'node:fs';
@@ -15,8 +16,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
 
 function flag(name) {
-  const i = args.indexOf(`--${name}`);
-  return i >= 0;
+  return args.includes(`--${name}`);
 }
 function value(name, fallback = '') {
   const i = args.indexOf(`--${name}`);
@@ -27,6 +27,7 @@ const DRY = flag('dry-run');
 const NO_BUMP = flag('no-bump');
 const NO_SHIP = flag('no-ship');
 const WITH_SERVER = flag('server');
+const BUMP = flag('major') ? 'major' : flag('minor') ? 'minor' : 'patch';
 const MESSAGE = value('message', '日常更新');
 const NOTES = value('notes', MESSAGE);
 
@@ -47,39 +48,32 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function bumpVersion(v, kind) {
+  const [maj, min, patch] = v.split('.').map(Number);
+  if (kind === 'major') return `${maj + 1}.0.0`;
+  if (kind === 'minor') return `${maj}.${min + 1}.0`;
+  return `${maj}.${min}.${patch + 1}`;
+}
+
 console.log('==> 检查工作区');
 const dirty = git(['status', '--porcelain']);
 if (!dirty) {
   console.log('    没有待提交的改动');
-}
-if (dirty) {
+} else {
   const lines = dirty.split('\n');
   console.log(`    ${lines.length} 个文件有改动：`);
   for (const l of lines.slice(0, 12)) console.log(`      ${l}`);
   if (lines.length > 12) console.log(`      … 还有 ${lines.length - 12} 个`);
 }
 
-let version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
-const hadChanges = Boolean(dirty) || NO_BUMP;
+const oldVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+let version = NO_BUMP ? oldVersion : bumpVersion(oldVersion, BUMP);
+const tagName = `v${version}`;
 
+// tag 查重：版本号已发布过则中止，避免重复打 tag（此时还没写版本号 / CHANGELOG）
 if (!NO_BUMP && !DRY) {
-  const [maj, min, patch] = version.split('.').map(Number);
-  version = `${maj}.${min}.${patch + 1}`;
-  console.log(`==> 升版本 ${version}`);
-  for (const p of ['package.json', 'client/package.json', 'server/package.json']) {
-    const full = path.join(ROOT, p);
-    const txt = fs.readFileSync(full, 'utf8');
-    fs.writeFileSync(full, txt.replace(/"version": "[^"]+"/, `"version": "${version}"`));
-  }
-  const cl = path.join(ROOT, 'CHANGELOG.md');
-  const text = fs.readFileSync(cl, 'utf8');
-  const entry = `## v${version} — ${today()}\n\n### 调整\n\n- ${NOTES}\n`;
-  fs.writeFileSync(cl, text.replace(/^(# 变更记录\n\n)/, `$1${entry}\n`));
-}
-if (!NO_BUMP && DRY) {
-  const [maj, min, patch] = version.split('.').map(Number);
-  version = `${maj}.${min}.${patch + 1}`;
-  console.log(`==> [dry-run] 将升版本到 ${version}`);
+  const exists = spawnSync('git', ['rev-parse', '-q', '--verify', `refs/tags/${tagName}`], { cwd: ROOT });
+  if (exists.status === 0) die(`tag ${tagName} 已存在，请勿重复发版；需要变更请用更高版本位`);
 }
 
 console.log('==> 构建前端');
@@ -90,14 +84,35 @@ if (DRY) {
   const r = fs.existsSync(npmCli)
     ? spawnSync(process.execPath, [npmCli, 'run', 'build'], { cwd: ROOT, stdio: 'inherit' })
     : spawnSync('npm.cmd', ['run', 'build'], { cwd: ROOT, stdio: 'inherit', shell: true });
-  if (r.status !== 0) die('构建失败，版本已升但未提交，可手动回退');
+  // 构建失败直接中止：版本号与 CHANGELOG 尚未落盘，工作区保持干净，不留半脏状态
+  if (r.status !== 0) die('构建失败，已中止；未写版本号与 CHANGELOG，工作区保持干净');
 }
 
-const tagName = `v${version}`;
+// 构建通过后才升版本号、写 CHANGELOG
+if (!NO_BUMP && !DRY) {
+  console.log(`==> 升版本 ${version}（${BUMP}）`);
+  for (const p of ['package.json', 'client/package.json', 'server/package.json']) {
+    const full = path.join(ROOT, p);
+    if (!fs.existsSync(full)) continue;
+    const txt = fs.readFileSync(full, 'utf8');
+    fs.writeFileSync(full, txt.replace(/"version": "[^"]+"/, `"version": "${version}"`));
+  }
+
+  const cl = path.join(ROOT, 'CHANGELOG.md');
+  if (fs.existsSync(cl)) {
+    const text = fs.readFileSync(cl, 'utf8');
+    const entry = `## v${version} — ${today()}\n\n### 调整\n\n- ${NOTES}\n`;
+    fs.writeFileSync(cl, text.replace(/^(# 变更记录\n\n)/, `$1${entry}\n`));
+  }
+}
+if (!NO_BUMP && DRY) {
+  console.log(`==> [dry-run] 将升版本到 ${version}（${BUMP}）`);
+}
+
 if (!NO_BUMP || dirty) {
   console.log('==> 提交并推送 GitHub');
   if (DRY) {
-    console.log(`    [dry-run] git add -A && git commit -m "release: ${tagName}" && git tag -a ${tagName} && git push`);
+    console.log(`    [dry-run] git add -A && git commit -m "release: ${tagName}" && git tag -a ${tagName} && git push origin HEAD --follow-tags`);
   } else {
     if (dirty) {
       git(['add', '-A']);
@@ -117,7 +132,7 @@ if (NO_SHIP) {
 }
 
 console.log('==> 同步服务器');
-const syncArgs = [path.join(ROOT, 'deploy', 'sync.mjs')];
+const syncArgs = [path.join(ROOT, 'deploy', 'ship.mjs')];
 if (WITH_SERVER) syncArgs.push('--server', '--restart');
 if (DRY) syncArgs.push('--dry-run');
 const s = spawnSync(process.execPath, syncArgs, { cwd: ROOT, stdio: 'inherit' });

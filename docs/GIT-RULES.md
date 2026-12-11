@@ -1,6 +1,6 @@
 # Git 规则
 
-从项目已有的提交历史（v1.4 → v1.23.8）和 `deploy/publish.mjs` 的实际行为归纳，不是另起一套。
+从项目已有的提交历史（v1.4 → v1.23.8）和 `deploy/release.mjs` 的实际行为归纳，不是另起一套。
 
 ## 分支
 
@@ -77,12 +77,12 @@ dist/
 release/
 server/data/*.db  (*.db-journal / -wal / -shm)
 docs/screenshots/
-deploy/sync.config.json      # 含服务器地址
+deploy/host.json              # 含服务器地址
 .DS_Store
 *.log
 ```
 
-`CHANGELOG.md`、`docs/`、`deploy/*.sh`、`deploy/*.mjs`、`deploy/*.service` 都入库。
+`CHANGELOG.md`、`docs/`、`deploy/*.mjs` 都入库。
 
 ## 发版流程
 
@@ -111,4 +111,4 @@ npm run release
 
 ---
 
-来源：`git log`（截至 `a194da0`）与 `deploy/publish.mjs`。规则变更请直接改本文件，不要只在提交信息里口头约定。
+来源：`git log`（截至 `a194da0`）与 `deploy/release.mjs`。规则变更请直接改本文件，不要只在提交信息里口头约定。

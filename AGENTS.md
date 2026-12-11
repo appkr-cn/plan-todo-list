@@ -1,5 +1,7 @@
 # AGENTS.md — 项目协作规范
 
+## 0. 一句话定位
+
 每日日程：把一天切成五个固定时段，每个时段一张「票根」，逐项打卡，完成后归档成记录。三套主题（晨白 / 夜墨 / 旧纸），PC 与手机共用一套代码。
 
 典型场景：早上排一天、白天逐个打勾、晚上回看记录。
@@ -40,6 +42,7 @@
 - 地址分两种，都给了才完整：**本地开发** `http://127.0.0.1:5101`（`npm run dev`），**线上构建** `http://192.168.0.3:3101`（服务器上的正式版本）。服务没跑就不给。
 - 改视觉必须给截图，至少晨白一套；跨主题改动给三套。
 - 不贴与本项目无关的地址。
+- **回复末尾只附当前语义化版本号（`v1.x.x`，对应 `package.json`）**，不附提交短 hash。
 
 ## 5. 技术栈与目录
 
@@ -48,7 +51,7 @@
 | 前端 | `client/` | Vue 3 + Vite，dev 在 5101，产物 `client/dist` |
 | 后端 | `server/` | Express + better-sqlite3，dev 在 3101 |
 | 数据 | `server/data/plan.db` | SQLite（WAL），首次启动自动建表 |
-| 部署 | `deploy/` | 构建打包、同步脚本、systemd 模板 |
+| 部署 | `deploy/` | 发布脚本 `release.mjs` / `ship.mjs`；systemd unit 实例归档母版 `_shipkit/server-setup/` |
 
 ```
 client/src/
@@ -67,6 +70,7 @@ npm run dev        # 日常开发用这个：前端 5101，接口 3101
 npm run build      # 构建 client/dist
 npm start          # 只在验证生产构建时用，3101 托管 dist
 npm run ship       # 构建 + 推前端到服务器
+npm run release    # 发版：构建通过 → 升版本 → commit + tag → push --follow-tags → 同步服务器
 ```
 
 ## 6. 数据与接口
@@ -97,9 +101,16 @@ npm run ship       # 构建 + 推前端到服务器
 ## 9. 版本与发布
 
 - 版本号唯一来源：根 `package.json`，`client/` 与 `server/` 三处同步。
-- 版本位：样式/修 bug → PATCH；新功能/版式重构 → MINOR；数据结构不兼容 → MAJOR。
-- 发布一条命令：`npm run release`（升版本 → CHANGELOG 顶部插入 → 构建 → commit + tag → push → 同步服务器）。
-- 提交格式、tag、CHANGELOG 细则见 `docs/GIT-RULES.md`，本文件不重复。
+- 版本位由改动性质决定：
+
+| 改动 | 升位 |
+|---|---|
+| 数据结构 / 接口不兼容 | MAJOR |
+| 新功能、版式重构、默认行为变化 | MINOR |
+| 修缺陷、样式文案、内部重构 | PATCH |
+
+- **收尾走 `npm run release`**：过门禁（主干干净、构建与冒烟通过）→ 升版本 → CHANGELOG 顶部插入版本节 → commit + 注解标签 `vX.Y.Z` → `push --follow-tags` → 同步服务器；不手工 `git commit` / `push`。只想推产物用 `npm run ship`，连后端并重启用 `npm run ship:server`。
+- CHANGELOG 条目要点经 `--message` / `--notes` 传入；提交格式、tag、CHANGELOG 细则见 `docs/GIT-RULES.md`，本文件不重复。
 
 ## 10. 部署
 
@@ -112,7 +123,7 @@ npm run ship       # 构建 + 推前端到服务器
 
 ## 11. 禁止事项
 
-- 禁止提交 `dist/`、`node_modules/`、`release/`、`plan.db`、`deploy/sync.config.json`。
+- 禁止提交 `dist/`、`node_modules/`、`release/`、`plan.db`、`deploy/host.json`。
 - 禁止在前端组件里直接 `fetch`，统一走 `api/index.js`。
 - 禁止把状态映射规则在前后端各写一份不一致的版本。
 - 禁止在组件里写字面色值和硬编码 px 圆角。
@@ -121,16 +132,13 @@ npm run ship       # 构建 + 推前端到服务器
 
 ## 12. 已知陷阱
 
+通用环境 / 工具陷阱（旧 dist、探活重试、Windows 执行位、`scp -P` / `ssh -p`、`better-sqlite3` ABI 等）见 `AGENTS.template.md` 第 12 节，这里只记录本项目专属项。
+
 | 现象 | 原因 | 正确做法 |
 |---|---|---|
 | 日程页标题与日期重叠、页头缩成 43px | 给 `.page-head` 加了 `max-width`，而 `.page` 是 flex column，子项被压 | 页头不限宽，宽度靠父级控制 |
 | 宽屏下 tabbar 铺满整行 | 给 tabbar 写了 `left: 0; right: 0` | tabbar 用 `left: 50% + translateX(-50%)` 加 `width: min(560px, 100%)` |
 | 旧纸票根删除打孔后顶部留个孤零零的凹口 | 只删了左右两排孔，没处理顶部弧 | 顶部凹口是票根语义，保留；左右孔不要再加回 |
-| 改了样式但线上没变 | 服务器跑的是旧 dist | 改完必须 `npm run ship`，看返回的 VERSION |
-| 服务器重启后健康检查立刻失败 | 端口还没起来 | 探活要循环重试，不要一次 curl 定生死 |
-| Windows 打包的 `run.sh` 在 Linux 上没执行权限 | Windows 文件系统不保留执行位 | 用 `bash run.sh` 启动，不依赖 `./run.sh` |
-| `scp` 指定端口报错 | 参数写成了小写 | `scp -P`，`ssh -p`，两者不同 |
-| Node 24 下 `better-sqlite3` 启动报 ABI 错 | 旧版本没有对应预编译包 | 保持 `better-sqlite3 ^13.2.0` |
 
 ## 13. 术语
 

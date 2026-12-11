@@ -1,6 +1,6 @@
 {
   "name": "plan-todo-list",
-  "version": "1.23.13",
+  "version": "1.23.14",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,9 +9,9 @@
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
     "start": "npm --prefix server start",
-    "ship": "npm run build && node deploy/sync.mjs",
-    "ship:server": "npm run build && node deploy/sync.mjs --server --restart",
-    "release": "node deploy/publish.mjs"
+    "ship": "npm run build && node deploy/ship.mjs",
+    "ship:server": "npm run build && node deploy/ship.mjs --server --restart",
+    "release": "node deploy/release.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
