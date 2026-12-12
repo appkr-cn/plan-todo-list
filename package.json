@@ -11,6 +11,7 @@
     "start": "npm --prefix server start",
     "ship": "npm run build && node deploy/ship.mjs",
     "ship:server": "npm run build && node deploy/ship.mjs --server --restart",
+    "push": "node deploy/push.mjs",
     "release": "node deploy/release.mjs"
   },
   "devDependencies": {

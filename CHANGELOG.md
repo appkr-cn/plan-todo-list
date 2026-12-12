@@ -1,5 +1,16 @@
 # 变更记录
 
+## 未发布
+
+### 新增
+
+- 新增 `npm run push` 快照交付：构建 → 要点记入 CHANGELOG 未发布段 → `chore:` 提交 + 复用当前版本号 tag（已存在跳过）→ 推库 → 同步服务器
+
+### 调整
+
+- `npm run release` 版本位默认自动判定：`feat:` / 「新增」「移除」→ MINOR，其余 → PATCH；破坏性信号（`BREAKING CHANGE` / 前缀 `!`）中止并要求显式 `--major`；新增 `--bump` / `--no-auto`；发版时把未发布段冻结为新版本节
+- 分支 master → main，脚本采集远端提交统一走 `origin/main`
+
 ## v1.24.2 — 2026-12-12
 
 ### 调整

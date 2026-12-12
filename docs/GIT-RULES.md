@@ -4,9 +4,9 @@
 
 ## 分支
 
-- 只有 `master`，直接提交，不建 feature / release 分支。
+- 只有 `main`，直接提交，不建 feature / release 分支。
 - 远端 `origin` = `https://github.com/appkr-cn/plan-todo-list.git`。
-- 发版不切分支，发完仍在 master 上继续。
+- 发版不切分支，发完仍在 main 上继续。
 
 ## 提交信息
 
@@ -24,7 +24,7 @@
 | `docs` | README、部署文档、注释 | 3 |
 | `refactor` | 不改外部行为的重构 | 2 |
 | `build` | 构建配置、打包脚本 | 1 |
-| `chore` | 依赖、行尾、忽略规则 | 1 |
+| `chore` | 依赖、行尾、忽略规则、快照交付的提交（`npm run push`） | 1 |
 | `release` | 发版提交，后接版本号，如 `release: v1.23.8` | — |
 
 写法要求：
@@ -47,11 +47,15 @@
 
 `client/vite.config.js` 只复制版本号，不独立维护。
 
+- **自动判定**：`release` 不传版本位参数时，按信号自动归位，优先级 提交前缀 > CHANGELOG 分类 > 改动路径：`feat:` / 未发布段「新增」「移除」→ MINOR；`fix:` / `refactor:` / `style:` / `chore:` / `docs:` / `test:` /「修复」「调整」→ PATCH。
+- **MAJOR 不自动授予**：命中 `BREAKING CHANGE` 或前缀 `!` 等破坏性信号时脚本中止，需人工确认后显式 `--major`。
+- 显式覆盖：`--bump patch|minor|major` 最高优先，其次 `--major` / `--minor`；`--no-auto` 关闭自动判定、默认 PATCH。
+
 ## 标签
 
 - 格式 `vX.Y.Z`，与 `package.json` 版本严格一致。
 - 注解式（`git tag -a`），消息写这一版的要点，不写「release」。
-- 推送用 `git push origin master --follow-tags`，保证 tag 与提交同时到远端。
+- 推送用 `git push origin main --follow-tags`，保证 tag 与提交同时到远端。
 - 标签只增不改：发错了用更高版本覆盖，不删旧 tag、不移动 tag。
 
 ## CHANGELOG
@@ -65,9 +69,11 @@
 ```
 
 - 标题固定 `## vX.Y.Z — YYYY-MM-DD`（全角破折号前后各一个空格）。
-- 段落用 `### 新增` / `### 调整` / `### 修复`，按需出现，不要空段。
+- 段落用 `### 新增` / `### 调整` / `### 修复` / `### 移除`，按需出现，不要空段。
 - 条目写「改前 → 改后」的实测值，便于回溯；纯内部重构写清动机。
 - 新版本插在文件顶部、`# 变更记录` 下方，不追加到末尾。
+- **未发布段**：`## 未发布` 是日常条目的暂存区。`deploy/push.mjs` 把 `--notes` 按 `--category`（默认「调整」）追加到该段对应分类小节，重复条目跳过；不开版本节、不升版本。
+- **冻结**：`deploy/release.mjs` 发版时把未发布段累积条目按分类搬进新版本节，并入本次 `--notes`（归「调整」），随后清空暂存段。
 
 ## 不入库
 
@@ -84,25 +90,46 @@ deploy/host.json              # 含服务器地址
 
 `CHANGELOG.md`、`docs/`、`deploy/*.mjs` 都入库。
 
-## 发版流程
+## 发布
 
-一条命令：
+三类操作不混用：
+
+| 命令 | 做什么 | 动 Git | 升版本 | 打 tag |
+|---|---|---|---|---|
+| `npm run release` | 归档确定版本 | 提交 + tag + 推库 | 是（自动判位） | 新版本 tag |
+| `npm run push` | 快照交付 | 提交 + tag + 推库 | 否 | 复用当前版本号（已存在跳过） |
+| `npm run ship` | 只同步产物 | 否 | 否 | 否 |
+
+### release（发版）
 
 ```powershell
 npm run release
 ```
 
-它等价于下面这串手工步骤，顺序固定：
+顺序固定：
 
-1. 升 patch 版本号，同步三处 `package.json`
-2. 在 `CHANGELOG.md` 顶部插入 `## vX.Y.Z — 日期`
+1. 采集信号，自动判定版本位（`--bump` / `--major` / `--minor` 可显式覆盖；`--no-auto` 关闭）
+2. 过门禁：tag 是否已存在、今天是否已发过版（当天再发加 `--force`）
 3. `npm run build`
-4. `git add -A` → `git commit -m "release: vX.Y.Z"`
-5. `git tag -a vX.Y.Z -m "<要点>"`
-6. `git push origin master --follow-tags`
-7. 打包 `client/dist` → scp 到服务器 → 原子替换 → 写 `VERSION` → 健康检查
+4. 三处 `package.json` 升版本号
+5. 把 CHANGELOG「未发布」段冻结为新版本节（并入 `--notes`）
+6. `git add -A` → `git commit -m "release: vX.Y.Z"`
+7. `git tag -a vX.Y.Z -m "<要点>"` → `git push origin main --follow-tags`
+8. 打包 `client/dist` → scp 到服务器 → 原子替换 → 写 `VERSION` → 健康检查
 
-只想同步服务器、不升版本不发 tag：`npm run ship`（只前端）或 `npm run ship:server`（连后端并重启）。
+### push（快照交付）
+
+```powershell
+npm run push
+```
+
+不升版本、不开版本节：构建 → 要点记入「未发布」段 → `chore: <要点>` 提交 → 复用当前版本号 tag（已存在则跳过）→ 推库 → 调 `ship` 同步服务器。
+
+### 脚本选项
+
+- `release`：`--bump patch|minor|major`、`--major` / `--minor`、`--no-auto`、`--server`、`--no-ship`、`--no-bump`、`--force`、`--dry-run`、`--message` / `--notes`
+- `push`：`--category 新增|调整|修复|移除`、`--server`、`--no-ship`、`--dry-run`、`--message` / `--notes`
+- `ship`：`--server`、`--restart`、`--dry-run`
 
 ## 两条不许
 
@@ -111,4 +138,4 @@ npm run release
 
 ---
 
-来源：`git log`（截至 `a194da0`）与 `deploy/release.mjs`。规则变更请直接改本文件，不要只在提交信息里口头约定。
+来源：`git log`（截至 `a194da0`）与 `deploy/release.mjs`、`deploy/push.mjs`。规则变更请直接改本文件，不要只在提交信息里口头约定。

@@ -51,7 +51,7 @@
 | 前端 | `client/` | Vue 3 + Vite，dev 在 5101，产物 `client/dist` |
 | 后端 | `server/` | Express + better-sqlite3，dev 在 3101 |
 | 数据 | `server/data/plan.db` | SQLite（WAL），首次启动自动建表 |
-| 部署 | `deploy/` | 发布脚本 `release.mjs` / `ship.mjs`；systemd unit 实例归档母版 `_shipkit/server-setup/` |
+| 部署 | `deploy/` | 发布脚本 `release.mjs` / `push.mjs` / `ship.mjs`；systemd unit 实例归档母版 `_shipkit/server-setup/` |
 
 ```
 client/src/
@@ -70,7 +70,8 @@ npm run dev        # 日常开发用这个：前端 5101，接口 3101
 npm run build      # 构建 client/dist
 npm start          # 只在验证生产构建时用，3101 托管 dist
 npm run ship       # 构建 + 推前端到服务器
-npm run release    # 发版：构建通过 → 升版本 → commit + tag → push --follow-tags → 同步服务器
+npm run push       # 快照交付：构建 → 记入 CHANGELOG 未发布段 → chore 提交 + 复用当前 tag → 推库 → 同步服务器
+npm run release    # 发版：自动判版本位 → 构建 → 升版本 → 冻结 CHANGELOG → commit + tag → push --follow-tags → 同步服务器
 ```
 
 ## 6. 数据与接口
@@ -112,13 +113,15 @@ npm run release    # 发版：构建通过 → 升版本 → commit + tag → pu
 | 新功能、版式重构、默认行为变化 | MINOR |
 | 修缺陷、样式文案、内部重构 | PATCH |
 
-- **两类操作不混用**：
-  - `npm run release`（归档确定版本）：回归 + 过门禁 → 定版本位 → 构建通过 → 升版本 → 冻结 CHANGELOG → `release: vX.Y.Z` 提交 + 注解标签 `vX.Y.Z` → `push --follow-tags` → 同步服务器；不再手工 `git commit` / `git push`。
+- **版本位默认自动判定**：`release` 不传版本位时按信号归位（提交前缀 > CHANGELOG 分类 > 改动路径），`feat:` / 「新增」「移除」→ MINOR，其余 → PATCH；破坏性变更（`BREAKING CHANGE` / 前缀 `!`）脚本中止，需显式 `--major`。
+- **三类操作不混用**：
+  - `npm run release`（归档确定版本）：回归 + 过门禁 → 定版本位（默认自动判定 patch/minor，破坏性变更需显式 `--major`）→ 构建通过 → 升版本 → 冻结 CHANGELOG → `release: vX.Y.Z` 提交 + 注解标签 `vX.Y.Z` → `push --follow-tags` → 同步服务器；不再手工 `git commit` / `git push`。
+  - `npm run push`（快照交付）：不升版本、不开版本节；构建通过 → 要点记入 CHANGELOG 未发布段 → `chore:` 提交 + 当前版本号 tag（已存在则跳过打标签）→ `push --follow-tags` → 调 `ship` 同步服务器；用于需要把改动落到 GitHub 但不归档版本的日常交付，替代手工 `git commit` / `git push`。
   - `npm run ship`（只推产物）：只把本机构建产物同步到服务器，不升版本、不打标签、不动 Git；连后端并重启用 `npm run ship:server`。
-- **触发权限**：`release` 与 `ship` 都必须由用户明确确认后执行，助手不自动跑；自测通过、改动先留在工作区，不擅自升版本、提交、打 tag、推送或部署。只有用户明确说「发版 / 发布 / 跑 release」才执行 release。
-- **默认节奏**：release 不是默认收尾；改完代码、两端构建与接口自测通过后，默认 `ship` 推产物。release 仅在需要归档一个确定版本时手动执行。
-- **版本号占用**：纯文档、测试、依赖升级不单独占版本号，随下一次 release 一起发。
-- **CHANGELOG**：平时在本地 `[未发布]` 段人工记录要点；手动 release 时脚本按项目规范把记录冻结 / 插入为新版本节；未预填时说明经 `--message` / `--notes` 传入。分类与写法见 `docs/GIT-RULES.md`。
+- **触发权限**：发版命令（`npm run release`）、快照命令（`npm run push`）与推产物命令（`npm run ship`）都必须由用户明确确认后执行，助手不自动跑；自测通过、改动先留在工作区，不擅自升版本、提交、打 tag、推送或部署。只有用户明确说「发版 / 发布 / 跑 release」才执行发版。
+- **默认节奏**：发版不是默认收尾；改完代码、两端构建与接口自测通过后，默认 `ship` 推产物。需要把改动提交并推 GitHub 但不升版本用 `push`；发版仅在需要归档一个确定版本时手动执行。
+- **版本号占用**：纯文档、测试、依赖升级不单独占版本号，随下一次发版一起发。
+- **CHANGELOG**：日常要点由 `push` 记入「未发布」暂存段；`release` 发版时把暂存段条目冻结为新版本节并清空暂存段。分类与写法见 `docs/GIT-RULES.md`。
 - 打版后用 `grep -rn "<旧版本>"` 确认没有残留。
 - 提交信息格式、tag 规则、CHANGELOG 细则见 `docs/GIT-RULES.md`，本文件不重复。
 
@@ -128,7 +131,7 @@ npm run release    # 发版：构建通过 → 升版本 → commit + tag → pu
 - 形态：单进程，后端托管 `client/dist`，服务器只开 3101。
 - 服务器路径 `/opt/apps/plan-todo-list`，服务 `plan-todo-list.service`，数据在 `server/data`（覆盖部署时不动）。
 - 服务器不构建、不装依赖；产物由本机 `npm run ship` / `npm run ship:server` 推送。
-- 发布**只用本项目脚本**：`npm run ship`（只推产物）、`npm run release`（发版）。`_shipkit` 的 `ship.mjs` / `release.mjs` 是给其他项目用的——配置字段不同、且不写 CHANGELOG，混用会出现两套配置打架。
+- 发布**只用本项目脚本**：`npm run ship`（只推产物）、`npm run push`（快照交付）、`npm run release`（发版）。`_shipkit` 的 `ship.mjs` / `release.mjs` 是给其他项目用的——配置字段不同、且不写 CHANGELOG，混用会出现两套配置打架。
 - 应用没有登录体系，只在内网用，不要直接映射到公网。
 
 ## 11. 禁止事项
