@@ -127,6 +127,25 @@ app.get('/api/records', wrap((req, res) => res.json(svc.listRecords({ limit: req
 app.get('/api/records/:id', wrap((req, res) => res.json(svc.getScheduleById(req.params.id))));
 app.get('/api/month', wrap((req, res) => res.json(svc.monthStats(req.query.month))));
 
+/* --------------------------------- 专注 --------------------------------- */
+app.get('/api/focus/overview', wrap((req, res) => res.json(svc.getFocusOverview())));
+
+app.post(
+  '/api/focus/pin',
+  wrap((req, res) => {
+    const { itemId, pinned } = req.body || {};
+    res.json(svc.setItemPin(itemId, !!pinned));
+  })
+);
+
+app.post(
+  '/api/focus/sessions',
+  wrap((req, res) => {
+    const { itemId, seconds, startedAt, endedAt } = req.body || {};
+    res.status(201).json(svc.createFocusSession({ itemId, seconds, startedAt, endedAt }));
+  })
+);
+
 /* --------------------------------- 运维 --------------------------------- */
 app.post('/api/admin/seed', wrap((req, res) => res.json(restoreSeed())));
 app.post('/api/admin/clear', wrap((req, res) => res.json(clearAll())));

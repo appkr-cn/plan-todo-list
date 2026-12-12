@@ -56,12 +56,12 @@
 ```
 client/src/
 ├── api/index.js          统一请求封装，组件里不直接 fetch
-├── components/           13 个通用件（SheetModal / PeriodSection / StatusBlock / VoidShredder…）
+├── components/           15 个通用件（SheetModal / PeriodSection / FocusCard / FocusPicker…）
 ├── router/index.js       首页 / 日程 / 记录 / 设置
-├── stores/app.js         全局状态（主题、当前日程、统计）
+├── stores/app.js         全局状态（主题、当前日程、统计、专注计时）
 ├── styles/tokens.css     设计令牌 + 三套主题变量
 ├── styles/base.css       版式与组件样式，媒体查询在末尾
-├── utils/{date,periods}.js
+├── utils/{date,periods,format}.js
 └── views/                HomeView / ScheduleView / RecordsView / SettingsView + settings/*
 ```
 
@@ -75,9 +75,12 @@ npm run release    # 发版：构建通过 → 升版本 → commit + tag → pu
 
 ## 6. 数据与接口
 
-表：`meta` / `items` / `periods` / `period_items` / `schedules` / `schedule_periods` / `schedule_items`。
+表：`meta` / `items` / `periods` / `period_items` / `schedules` / `schedule_periods` / `schedule_items` / `focus_sessions`。
 
 - 时段状态机：`empty → todo → partial → done`，另有 `voided`（作废，可从记录恢复）。
+- 专注：`focus_sessions` 只存已完成片段，**不足 60 秒不写库**；统计按 `item_id` 聚合总时长与次数，项目删除后靠 `item_label` 快照保留。
+- 专注置顶写在 `items.pinned / pin_sort`，上限 4 个；满了顶掉「最久没练过、且最早置顶」的那项，顺序由 `pin_sort` 决定。
+- 计时状态存在 `stores/app.js` 的 `focusTimer`，按时间戳续算，切页不丢；暂停只累计有效时长。
 - 状态由前后端各算一次时必须一致，映射规则只写在一处（`server/src/services.js` + `client/src/utils/periods.js` 保持同构）。
 - 库里的时段可能少于模板，前端用 `fillPeriods()` 补空票根，**只用于展示，不写库**。
 - 接口返回驼峰，数据库列名下划线，转换集中在 `services.js`，不在组件里拼。
@@ -109,8 +112,15 @@ npm run release    # 发版：构建通过 → 升版本 → commit + tag → pu
 | 新功能、版式重构、默认行为变化 | MINOR |
 | 修缺陷、样式文案、内部重构 | PATCH |
 
-- **收尾走 `npm run release`**：过门禁（主干干净、构建与冒烟通过）→ 升版本 → CHANGELOG 顶部插入版本节 → commit + 注解标签 `vX.Y.Z` → `push --follow-tags` → 同步服务器；不手工 `git commit` / `push`。只想推产物用 `npm run ship`，连后端并重启用 `npm run ship:server`。
-- CHANGELOG 条目要点经 `--message` / `--notes` 传入；提交格式、tag、CHANGELOG 细则见 `docs/GIT-RULES.md`，本文件不重复。
+- **两类操作不混用**：
+  - `npm run release`（归档确定版本）：回归 + 过门禁 → 定版本位 → 构建通过 → 升版本 → 冻结 CHANGELOG → `release: vX.Y.Z` 提交 + 注解标签 `vX.Y.Z` → `push --follow-tags` → 同步服务器；不再手工 `git commit` / `git push`。
+  - `npm run ship`（只推产物）：只把本机构建产物同步到服务器，不升版本、不打标签、不动 Git；连后端并重启用 `npm run ship:server`。
+- **触发权限**：`release` 与 `ship` 都必须由用户明确确认后执行，助手不自动跑；自测通过、改动先留在工作区，不擅自升版本、提交、打 tag、推送或部署。只有用户明确说「发版 / 发布 / 跑 release」才执行 release。
+- **默认节奏**：release 不是默认收尾；改完代码、两端构建与接口自测通过后，默认 `ship` 推产物。release 仅在需要归档一个确定版本时手动执行。
+- **版本号占用**：纯文档、测试、依赖升级不单独占版本号，随下一次 release 一起发。
+- **CHANGELOG**：平时在本地 `[未发布]` 段人工记录要点；手动 release 时脚本按项目规范把记录冻结 / 插入为新版本节；未预填时说明经 `--message` / `--notes` 传入。分类与写法见 `docs/GIT-RULES.md`。
+- 打版后用 `grep -rn "<旧版本>"` 确认没有残留。
+- 提交信息格式、tag 规则、CHANGELOG 细则见 `docs/GIT-RULES.md`，本文件不重复。
 
 ## 10. 部署
 
@@ -139,6 +149,7 @@ npm run release    # 发版：构建通过 → 升版本 → commit + tag → pu
 | 日程页标题与日期重叠、页头缩成 43px | 给 `.page-head` 加了 `max-width`，而 `.page` 是 flex column，子项被压 | 页头不限宽，宽度靠父级控制 |
 | 宽屏下 tabbar 铺满整行 | 给 tabbar 写了 `left: 0; right: 0` | tabbar 用 `left: 50% + translateX(-50%)` 加 `width: min(560px, 100%)` |
 | 旧纸票根删除打孔后顶部留个孤零零的凹口 | 只删了左右两排孔，没处理顶部弧 | 顶部凹口是票根语义，保留；左右孔不要再加回 |
+| 新组件样式被莫名套上卡片背景和圆角 | 用了 `.group` / `.row` 这类与 `base.css` 同名的类，scoped 挡不住全局选择器 | 组件内类名加专属前缀（如 `fz-`），不要复用全局类名 |
 
 ## 13. 术语
 

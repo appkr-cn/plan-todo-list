@@ -82,11 +82,35 @@ CREATE TABLE IF NOT EXISTS schedule_items (
 CREATE INDEX IF NOT EXISTS idx_schedule_periods_s ON schedule_periods(schedule_id);
 CREATE INDEX IF NOT EXISTS idx_schedule_items_p ON schedule_items(schedule_period_id);
 CREATE INDEX IF NOT EXISTS idx_schedules_date ON schedules(date);
+
+/* 专注记录：只存事实，项目删除后靠 item_label 快照保留历史。
+   item_id 不设外键，避免删项目时把统计一起带走 */
+CREATE TABLE IF NOT EXISTS focus_sessions (
+  id TEXT PRIMARY KEY,
+  item_id TEXT,
+  item_label TEXT NOT NULL,
+  date TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  ended_at TEXT NOT NULL,
+  seconds INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_focus_date ON focus_sessions(date);
+CREATE INDEX IF NOT EXISTS idx_focus_item ON focus_sessions(item_id);
 `);
 
+/* 专注置顶：老库补列，置顶属于项目库的附加属性 */
+const itemCols = db.prepare('PRAGMA table_info(items)').all().map((c) => c.name);
+if (!itemCols.includes('pinned')) {
+  db.exec('ALTER TABLE items ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0');
+}
+if (!itemCols.includes('pin_sort')) {
+  db.exec('ALTER TABLE items ADD COLUMN pin_sort INTEGER NOT NULL DEFAULT 0');
+}
+
 /* 作废：老库补列，票根可以单独作废，作废后不计入当日完成度 */
-const spCols = db.prepare('PRAGMA table_info(schedule_periods)').all().map((c) => c.name);
-if (!spCols.includes('voided')) {
+const spCols = db.prepare('PRAGMA table_info(schedule_periods)').all().map((c) => c.name);if (!spCols.includes('voided')) {
   db.exec('ALTER TABLE schedule_periods ADD COLUMN voided INTEGER NOT NULL DEFAULT 0');
 }
 if (!spCols.includes('voided_at')) {

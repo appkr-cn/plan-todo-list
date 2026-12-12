@@ -7,6 +7,7 @@ import Icon from '../components/Icon.vue';
 import SheetModal from '../components/SheetModal.vue';
 import CreateScheduleSheet from '../components/CreateScheduleSheet.vue';
 import ReplacePeriodSheet from '../components/ReplacePeriodSheet.vue';
+import FocusCard from '../components/FocusCard.vue';
 import { dateLabel, parseDate } from '../utils/date';
 
 const store = useAppStore();
@@ -289,6 +290,8 @@ const recentTotal = computed(() => {
           <span>{{ recentTotal.done }} / {{ recentTotal.total }} 项</span>
         </div>
       </section>
+
+      <FocusCard />
     </template>
 
     <CreateScheduleSheet v-model="creating" @created="onCreated" />

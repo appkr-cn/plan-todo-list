@@ -37,6 +37,15 @@ export const useAppStore = defineStore('app', {
     todaySchedule: null,
     month: [],
     records: [],
+    focus: {
+      items: [],
+      today: { seconds: 0, times: 0 },
+      week: { seconds: 0, times: 0, items: 0 },
+      pinLimit: 4,
+      minSeconds: 60,
+    },
+    // 计时状态放 store：切到别的页再回来，时长按时间戳续算，不会丢
+    focusTimer: { item: null, status: 'idle', base: 0, resumedAt: 0 },
     theme: THEMES.includes(localStorage.getItem('ptl.theme'))
       ? localStorage.getItem('ptl.theme')
       : 'bento',
@@ -62,6 +71,7 @@ export const useAppStore = defineStore('app', {
       this.todaySchedule = data.todaySchedule;
       this.month = data.month;
       this.ready = true;
+      this.loadFocus().catch(() => {});
     },
 
     async refreshToday() {
@@ -170,12 +180,72 @@ export const useAppStore = defineStore('app', {
       await api.deleteItem(id);
       this.items = await api.getItems();
       this.periods = await api.getPeriods();
+      if (this.focusTimer.item?.id === id) this.resetFocus();
+      this.loadFocus().catch(() => {});
+    },
+
+    /* ------------------------------- 专注 ------------------------------- */
+
+    async loadFocus() {
+      this.focus = await api.getFocusOverview();
+    },
+
+    async pinFocus(itemId, pinned) {
+      this.focus = await api.pinFocusItem(itemId, pinned);
+      this.items = await api.getItems();
+    },
+
+    startFocus(item) {
+      this.focusTimer = { item, status: 'running', base: 0, resumedAt: Date.now() };
+    },
+
+    elapsedFocus() {
+      const t = this.focusTimer;
+      if (!t.item) return 0;
+      const live = t.status === 'running' ? (Date.now() - t.resumedAt) / 1000 : 0;
+      return Math.max(0, Math.floor(t.base + live));
+    },
+
+    pauseFocus() {
+      if (this.focusTimer.status !== 'running') return;
+      this.focusTimer.base = this.elapsedFocus();
+      this.focusTimer.status = 'paused';
+    },
+
+    resumeFocus() {
+      if (this.focusTimer.status !== 'paused') return;
+      this.focusTimer.resumedAt = Date.now();
+      this.focusTimer.status = 'running';
+    },
+
+    resetFocus() {
+      this.focusTimer = { item: null, status: 'idle', base: 0, resumedAt: 0 };
+    },
+
+    async finishFocus() {
+      const item = this.focusTimer.item;
+      if (!item) return { saved: false, reason: 'idle' };
+
+      const seconds = this.elapsedFocus();
+      const endedAt = new Date();
+      const startedAt = new Date(endedAt.getTime() - seconds * 1000);
+      this.resetFocus();
+
+      const res = await api.saveFocusSession({
+        itemId: item.id,
+        seconds,
+        startedAt: startedAt.toISOString(),
+        endedAt: endedAt.toISOString(),
+      });
+      this.focus = res.overview;
+      return res;
     },
 
     async clearAll() {
       await api.clearAll();
       await this.bootstrap();
       await this.loadRecords();
+      this.resetFocus();
     },
 
     async restoreSeed() {

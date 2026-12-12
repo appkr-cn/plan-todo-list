@@ -45,6 +45,10 @@ export const api = {
   getRecord: (id) => request(`/records/${id}`),
   getMonth: (month) => request(`/month?month=${month}`),
 
+  getFocusOverview: () => request('/focus/overview'),
+  saveFocusSession: (payload) => request('/focus/sessions', { method: 'POST', body: payload }),
+  pinFocusItem: (itemId, pinned) => request('/focus/pin', { method: 'POST', body: { itemId, pinned } }),
+
   restoreSeed: () => request('/admin/seed', { method: 'POST', body: {} }),
   clearAll: () => request('/admin/clear', { method: 'POST', body: {} }),
 };

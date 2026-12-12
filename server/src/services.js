@@ -1,4 +1,4 @@
-import { db, newId, nowISO, currentGroup, bumpGroup, getMeta, setMeta } from './db.js';
+import { db, newId, nowISO, currentGroup, bumpGroup, getMeta, setMeta, fmtDate } from './db.js';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -17,9 +17,17 @@ const periodStatus = (total, done) => {
 
 export function getItems() {
   return db
-    .prepare('SELECT * FROM items ORDER BY sort ASC, created_at ASC')
+    .prepare('SELECT * FROM items ORDER BY pinned DESC, pin_sort ASC, sort ASC, created_at ASC')
     .all()
-    .map((r) => ({ id: r.id, key: r.item_key, label: r.label, source: r.source, sort: r.sort }));
+    .map((r) => ({
+      id: r.id,
+      key: r.item_key,
+      label: r.label,
+      source: r.source,
+      sort: r.sort,
+      pinned: !!r.pinned,
+      pinSort: r.pin_sort,
+    }));
 }
 
 export function getPeriods() {
@@ -494,4 +502,124 @@ export function autoArchive(now = new Date()) {
     }
   }
   return count;
+}
+
+/* --------------------------------- 专注 --------------------------------- */
+
+/** 首页一排置顶的容量；满了以后顶掉最久没练的那项 */
+const PIN_LIMIT = 4;
+/** 少于 1 分钟的片段不进统计，避免误点污染数据 */
+const MIN_FOCUS_SECONDS = 60;
+
+function weekStart(now = new Date()) {
+  const d = new Date(now);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // 周一为起点
+  return fmtDate(d);
+}
+
+export function getFocusOverview(now = new Date()) {
+  const today = fmtDate(now);
+
+  const statRows = db
+    .prepare(
+      `SELECT COALESCE(item_id, 'label:' || item_label) AS k,
+              SUM(seconds) AS total_seconds,
+              COUNT(*) AS times,
+              MAX(started_at) AS last_at
+         FROM focus_sessions
+        GROUP BY k`
+    )
+    .all();
+  const stats = new Map(statRows.map((r) => [r.k, r]));
+
+  const todayRow = db
+    .prepare('SELECT COUNT(*) AS times, COALESCE(SUM(seconds), 0) AS total FROM focus_sessions WHERE date = ?')
+    .get(today);
+  const weekRow = db
+    .prepare(
+      `SELECT COUNT(*) AS times,
+              COALESCE(SUM(seconds), 0) AS total,
+              COUNT(DISTINCT COALESCE(item_id, item_label)) AS items
+         FROM focus_sessions WHERE date >= ?`
+    )
+    .get(weekStart(now));
+
+  return {
+    items: getItems().map((i) => {
+      const s = stats.get(i.id);
+      return {
+        ...i,
+        totalSeconds: s ? s.total_seconds : 0,
+        times: s ? s.times : 0,
+        lastAt: s ? s.last_at : null,
+      };
+    }),
+    today: { seconds: todayRow.total, times: todayRow.times },
+    week: { seconds: weekRow.total, times: weekRow.times, items: weekRow.items },
+    pinLimit: PIN_LIMIT,
+    minSeconds: MIN_FOCUS_SECONDS,
+  };
+}
+
+export function setItemPin(id, pinned) {
+  const row = db.prepare('SELECT * FROM items WHERE id = ?').get(id);
+  if (!row) throw new HttpError(404, '项目不存在');
+
+  if (!pinned) {
+    db.prepare('UPDATE items SET pinned = 0, pin_sort = 0, updated_at = ? WHERE id = ?').run(nowISO(), id);
+    return getFocusOverview();
+  }
+
+  if (!row.pinned) {
+    const pinnedCount = db.prepare('SELECT COUNT(*) AS c FROM items WHERE pinned = 1').get().c;
+    if (pinnedCount >= PIN_LIMIT) {
+      // 置顶已满：让最久没专注过的那项让位（完全没用过的最先让位）
+      const victim = db
+        .prepare(
+          `SELECT i.id
+             FROM items i
+             LEFT JOIN focus_sessions f ON f.item_id = i.id
+            WHERE i.pinned = 1
+            GROUP BY i.id
+            ORDER BY COALESCE(MAX(f.started_at), '') ASC, i.pin_sort ASC
+            LIMIT 1`
+        )
+        .get();
+      if (victim) {
+        db.prepare('UPDATE items SET pinned = 0, pin_sort = 0 WHERE id = ?').run(victim.id);
+      }
+    }
+
+    const nextSort =
+      (db.prepare('SELECT COALESCE(MAX(pin_sort), 0) AS m FROM items WHERE pinned = 1').get().m || 0) + 1;
+    db.prepare('UPDATE items SET pinned = 1, pin_sort = ?, updated_at = ? WHERE id = ?').run(nextSort, nowISO(), id);
+  }
+
+  return getFocusOverview();
+}
+
+export function createFocusSession({ itemId, seconds, startedAt, endedAt }) {
+  const item = itemId ? db.prepare('SELECT * FROM items WHERE id = ?').get(itemId) : null;
+  if (!item) throw new HttpError(404, '项目不存在');
+
+  const sec = Math.round(Number(seconds));
+  if (!Number.isFinite(sec) || sec <= 0) throw new HttpError(400, '时长无效');
+
+  if (sec < MIN_FOCUS_SECONDS) {
+    return { saved: false, reason: 'too-short', overview: getFocusOverview() };
+  }
+
+  const end = endedAt ? new Date(endedAt) : new Date();
+  const start = startedAt ? new Date(startedAt) : new Date(end.getTime() - sec * 1000);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    throw new HttpError(400, '时间格式无效');
+  }
+
+  db.prepare(
+    `INSERT INTO focus_sessions
+       (id, item_id, item_label, date, started_at, ended_at, seconds, created_at)
+     VALUES (?,?,?,?,?,?,?,?)`
+  ).run(newId(), item.id, item.label, fmtDate(start), start.toISOString(), end.toISOString(), sec, nowISO());
+
+  return { saved: true, overview: getFocusOverview() };
 }
