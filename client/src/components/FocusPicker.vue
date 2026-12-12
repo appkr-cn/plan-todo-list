@@ -265,12 +265,6 @@ function close() {
   margin-top: 16px;
 }
 
-:root[data-theme='paper'] .fz-search,
-:root[data-theme='paper'] .fz-mode,
-:root[data-theme='paper'] .fz-tile {
-  border-radius: 2px;
-}
-
 :root[data-theme='paper'] .fz-tile {
   box-shadow: inset 0 0 0 1px var(--line);
 }
