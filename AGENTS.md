@@ -79,7 +79,7 @@ npm run release    # 发版：构建通过 → 升版本 → commit + tag → pu
 
 - 时段状态机：`empty → todo → partial → done`，另有 `voided`（作废，可从记录恢复）。
 - 专注：`focus_sessions` 只存已完成片段，**不足 60 秒不写库**；统计按 `item_id` 聚合总时长与次数，项目删除后靠 `item_label` 快照保留。
-- 专注置顶写在 `items.pinned / pin_sort`，上限 4 个；满了顶掉「最久没练过、且最早置顶」的那项，顺序由 `pin_sort` 决定。
+- 专注置顶写在 `items.pinned / pin_sort`，上限 5 个（宫格一排 5 列）；满了顶掉「最久没练过、且最早置顶」的那项，顺序由 `pin_sort` 决定。
 - 计时状态存在 `stores/app.js` 的 `focusTimer`，按时间戳续算，切页不丢；暂停只累计有效时长。
 - 状态由前后端各算一次时必须一致，映射规则只写在一处（`server/src/services.js` + `client/src/utils/periods.js` 保持同构）。
 - 库里的时段可能少于模板，前端用 `fillPeriods()` 补空票根，**只用于展示，不写库**。

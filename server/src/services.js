@@ -507,7 +507,7 @@ export function autoArchive(now = new Date()) {
 /* --------------------------------- 专注 --------------------------------- */
 
 /** 首页一排置顶的容量；满了以后顶掉最久没练的那项 */
-const PIN_LIMIT = 4;
+const PIN_LIMIT = 5; // 宫格一排 5 列，正好填满一行
 /** 少于 1 分钟的片段不进统计，避免误点污染数据 */
 const MIN_FOCUS_SECONDS = 60;
 

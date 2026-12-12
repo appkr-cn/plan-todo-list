@@ -41,7 +41,7 @@ export const useAppStore = defineStore('app', {
       items: [],
       today: { seconds: 0, times: 0 },
       week: { seconds: 0, times: 0, items: 0 },
-      pinLimit: 4,
+      pinLimit: 5,
       minSeconds: 60,
     },
     // 计时状态放 store：切到别的页再回来，时长按时间戳续算，不会丢
