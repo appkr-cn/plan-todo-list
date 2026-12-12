@@ -36,6 +36,25 @@ const keywordHit = computed(() => {
 const pinnedList = computed(() => items.value.filter((i) => i.pinned));
 const restList = computed(() => items.value.filter((i) => !i.pinned));
 
+// 编辑态也保留「置顶」在顶上，避免分组消失；搜索结果单独成组
+const sections = computed(() => {
+  if (keywordHit.value) {
+    return keywordHit.value.length
+      ? [{ key: 'hit', title: `匹配 ${keywordHit.value.length} 项`, list: keywordHit.value }]
+      : [];
+  }
+  return [
+    { key: 'pin', title: '置顶', list: pinnedList.value },
+    { key: 'rest', title: editing.value ? '其他' : '全部', list: restList.value },
+  ].filter((g) => g.list.length);
+});
+
+const hint = computed(() => {
+  if (editing.value) return `点项目切换置顶 · 最多 ${pinLimit.value} 个`;
+  if (keywordHit.value) return `匹配 ${keywordHit.value.length} 项`;
+  return `共 ${items.value.length} 项`;
+});
+
 async function togglePin(item) {
   await store.pinFocus(item.id, !item.pinned);
 }
@@ -74,64 +93,30 @@ function close() {
       </button>
     </div>
 
-    <p class="fz-hint">
-      {{
-        editing
-          ? `点项目切换置顶 · 最多 ${pinLimit} 个`
-          : keywordHit
-            ? `匹配 ${keywordHit.length} 项`
-            : `共 ${items.length} 项`
-      }}
+    <p class="fz-hint">{{ hint }}</p>
+
+    <section v-for="g in sections" :key="g.key" class="fz-group">
+      <h3 class="fz-group-title">{{ g.title }}</h3>
+      <div class="fz-grid">
+        <button
+          v-for="item in g.list"
+          :key="item.id"
+          class="fz-tile"
+          :class="{ 'is-pin': editing && item.pinned }"
+          type="button"
+          @click="onTile(item)"
+        >
+          <span class="fz-tile-name">{{ item.label }}</span>
+          <span v-if="editing" class="fz-tile-star">
+            <Icon name="star" :size="11" :filled="item.pinned" />
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <p v-if="!sections.length" class="fz-empty">
+      {{ items.length ? '没有匹配的项目' : '还没有项目，先去设置里添加' }}
     </p>
-
-    <!-- 置顶编辑：一个宫格管全部，避免点完跳动 -->
-    <div v-if="editing" class="fz-grid">
-      <button
-        v-for="item in keywordHit || items"
-        :key="item.id"
-        class="fz-tile is-edit"
-        :class="{ 'is-pin': item.pinned }"
-        type="button"
-        @click="onTile(item)"
-      >
-        <span class="fz-tile-name">{{ item.label }}</span>
-        <span class="fz-tile-star"><Icon name="star" :size="11" :filled="item.pinned" /></span>
-      </button>
-    </div>
-
-    <!-- 浏览：搜索命中优先，否则置顶 + 全部两组 -->
-    <template v-else>
-      <template v-if="keywordHit">
-        <div v-if="keywordHit.length" class="fz-grid fz-grid-search">
-          <button v-for="item in keywordHit" :key="item.id" class="fz-tile" type="button" @click="onTile(item)">
-            <span class="fz-tile-name">{{ item.label }}</span>
-          </button>
-        </div>
-        <p v-else class="fz-empty">没有匹配的项目</p>
-      </template>
-
-      <template v-else>
-        <section v-if="pinnedList.length" class="fz-group">
-          <h3 class="fz-group-title">置顶</h3>
-          <div class="fz-grid">
-            <button v-for="item in pinnedList" :key="item.id" class="fz-tile" type="button" @click="onTile(item)">
-              <span class="fz-tile-name">{{ item.label }}</span>
-            </button>
-          </div>
-        </section>
-
-        <section v-if="restList.length" class="fz-group">
-          <h3 class="fz-group-title">全部</h3>
-          <div class="fz-grid">
-            <button v-for="item in restList" :key="item.id" class="fz-tile" type="button" @click="onTile(item)">
-              <span class="fz-tile-name">{{ item.label }}</span>
-            </button>
-          </div>
-        </section>
-
-        <p v-if="!items.length" class="fz-empty">还没有项目，先去设置里添加</p>
-      </template>
-    </template>
   </SheetModal>
 </template>
 
@@ -223,10 +208,6 @@ function close() {
   margin-top: 10px;
 }
 
-.fz-grid-search {
-  margin-top: 16px;
-}
-
 .fz-tile {
   position: relative;
   display: flex;
@@ -279,6 +260,11 @@ function close() {
   text-align: center;
 }
 
+/* 纸刊：虚线分隔下要留出呼吸，否则搜索框贴线 */
+:root[data-theme='paper'] .fz-toolbar {
+  margin-top: 16px;
+}
+
 :root[data-theme='paper'] .fz-search,
 :root[data-theme='paper'] .fz-mode,
 :root[data-theme='paper'] .fz-tile {
@@ -287,5 +273,10 @@ function close() {
 
 :root[data-theme='paper'] .fz-tile {
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* 纸刊的强调色偏浅，星标压深一档才看得清 */
+:root[data-theme='paper'] .fz-tile.is-pin .fz-tile-star {
+  color: var(--accent-ink);
 }
 </style>
