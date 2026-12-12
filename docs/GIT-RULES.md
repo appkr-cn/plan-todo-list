@@ -113,9 +113,11 @@ npm run release
 3. `npm run build`
 4. 三处 `package.json` 升版本号
 5. 把 CHANGELOG「未发布」段冻结为新版本节（并入 `--notes`）
-6. `git add -A` → `git commit -m "release: vX.Y.Z"`
+6. `git add -A` → `git commit -m "release: vX.Y.Z" -m "<自动要点>"`（标题固定，不动；要点自动汇总，`--message` / `--notes` 可覆盖）
 7. `git tag -a vX.Y.Z -m "<要点>"` → `git push origin main --follow-tags`
 8. 打包 `client/dist` → scp 到服务器 → 原子替换 → 写 `VERSION` → 健康检查
+
+自动要点同时写进提交正文和 CHANGELOG「调整」小节：领先远端的提交按 `feat→新增 / fix→修复 / 其它类型→样式·重构·文档…` 压成条目，未发布段已有的条目不重复。
 
 ### push（快照交付）
 

@@ -8,8 +8,9 @@
 //   npm run release -- --no-ship              只推 GitHub，不动服务器
 //   npm run release -- --no-bump              不升版本（只提交推送）
 //   npm run release -- --dry-run              只打印将执行的动作
-//   npm run release -- --message "要点"       写进提交信息与 CHANGELOG 备注
-// 说明：自动判定只授予 patch / minor；检测到破坏性变更（BREAKING CHANGE / 前缀 !）会中止，需人工 --major。
+//   npm run release -- --message "要点"       覆盖自动要点（写进提交正文与 CHANGELOG 调整段）
+// 说明：提交标题固定 release: vX.Y.Z；不传 --message / --notes 时自动把本次改动压成要点；
+//       自动判定只授予 patch / minor，破坏性变更（BREAKING CHANGE / 前缀 !）会中止，需人工 --major。
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,9 +19,10 @@ import { spawnSync } from 'node:child_process';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
 const CATS = ['新增', '调整', '修复', '移除'];
+const TYPE_LABEL = { feat: '新增', fix: '修复', docs: '文档', style: '样式', refactor: '重构', test: '测试' };
 
-// 把「未发布」段累积的条目冻结进新版本节，并入本次 --notes 后清空暂存段
-function freezeChangelog(version, note) {
+// 把「未发布」段累积的条目冻结进新版本节，并入本次要点后清空暂存段
+function freezeChangelog(version, notes) {
   const cl = path.join(ROOT, 'CHANGELOG.md');
   if (!fs.existsSync(cl)) return;
   let lines = fs.readFileSync(cl, 'utf8').split('\n');
@@ -41,7 +43,9 @@ function freezeChangelog(version, note) {
     }
     lines.splice(urIdx, end - urIdx);
   }
-  if (note && !collected['调整'].includes(note)) collected['调整'].push(note);
+  for (const note of notes) {
+    if (note && !collected['调整'].includes(note)) collected['调整'].push(note);
+  }
 
   const sections = CATS.filter((c) => collected[c].length)
     .map((c) => `### ${c}\n\n${collected[c].map((x) => `- ${x}`).join('\n')}`)
@@ -63,28 +67,6 @@ const DRY = flag('dry-run');
 const NO_BUMP = flag('no-bump');
 const NO_SHIP = flag('no-ship');
 const WITH_SERVER = flag('server');
-const MESSAGE = value('message', '日常更新');
-const NOTES = value('notes', MESSAGE);
-
-// 版本位优先级：--bump > --major/--minor > 自动判定 > 兜底 patch；--no-auto 关闭自动判定
-let BUMP = 'patch';
-let bumpReasons = [];
-if (NO_BUMP) {
-  BUMP = 'patch';
-} else if (['patch', 'minor', 'major'].includes(value('bump'))) {
-  BUMP = value('bump');
-} else if (flag('major')) {
-  BUMP = 'major';
-} else if (flag('minor')) {
-  BUMP = 'minor';
-} else if (!flag('no-auto')) {
-  const inf = inferBump(collectSignals());
-  if (inf.breaking.length) {
-    die(`检测到破坏性变更信号：\n  - ${inf.breaking.join('\n  - ')}\n自动判定不授予 major；确认破坏性变更后重跑：npm run release -- --major`);
-  }
-  BUMP = inf.level === 1 ? 'minor' : 'patch';
-  bumpReasons = inf.reasons;
-}
 
 function die(msg) {
   console.error(`\n✘ ${msg}\n`);
@@ -174,22 +156,68 @@ function inferBump(signals) {
   return { level, reasons: [...new Set(reasons)], breaking };
 }
 
+// 自动要点：把领先远端的提交压成「分类：描述」，发版提交自身与纯杂项不进正文
+function autoNotes(signals, dirtyCount) {
+  const list = [];
+  for (const msg of signals.commits) {
+    if (/^release:\s*v/.test(msg)) continue;
+    const m = msg.match(/^(\w+)(?:!)?:\s*(.+)$/);
+    const label = m && TYPE_LABEL[m[1]] ? TYPE_LABEL[m[1]] : '';
+    const text = m ? m[2] : msg;
+    list.push(label ? `${label}：${text}` : text);
+  }
+  if (dirtyCount) list.push(`工作区改动 ${dirtyCount} 个文件`);
+  return [...new Set(list)];
+}
+
 console.log('==> 检查工作区');
 const dirty = git(['status', '--porcelain']);
+const dirtyLines = dirty ? dirty.split('\n') : [];
 if (!dirty) {
   console.log('    没有待提交的改动');
 } else {
-  const lines = dirty.split('\n');
-  console.log(`    ${lines.length} 个文件有改动：`);
-  for (const l of lines.slice(0, 12)) console.log(`      ${l}`);
-  if (lines.length > 12) console.log(`      … 还有 ${lines.length - 12} 个`);
+  console.log(`    ${dirtyLines.length} 个文件有改动：`);
+  for (const l of dirtyLines.slice(0, 12)) console.log(`      ${l}`);
+  if (dirtyLines.length > 12) console.log(`      … 还有 ${dirtyLines.length - 12} 个`);
 }
+
+const signals = collectSignals();
+
+// 版本位优先级：--bump > --major/--minor > 自动判定 > 兜底 patch；--no-auto 关闭自动判定
+let BUMP = 'patch';
+let bumpReasons = [];
+if (NO_BUMP) {
+  BUMP = 'patch';
+} else if (['patch', 'minor', 'major'].includes(value('bump'))) {
+  BUMP = value('bump');
+} else if (flag('major')) {
+  BUMP = 'major';
+} else if (flag('minor')) {
+  BUMP = 'minor';
+} else if (!flag('no-auto')) {
+  const inf = inferBump(signals);
+  if (inf.breaking.length) {
+    die(`检测到破坏性变更信号：\n  - ${inf.breaking.join('\n  - ')}\n自动判定不授予 major；确认破坏性变更后重跑：npm run release -- --major`);
+  }
+  BUMP = inf.level === 1 ? 'minor' : 'patch';
+  bumpReasons = inf.reasons;
+}
+
+// 要点：显式 --notes / --message 优先，否则自动汇总；正文与 CHANGELOG「调整」共用同一份
+const EXPLICIT = value('notes') || value('message');
+const NOTES_LIST = EXPLICIT ? [EXPLICIT] : autoNotes(signals, dirtyLines.length);
+const NOTED = NOTES_LIST.length ? NOTES_LIST : ['日常更新'];
+const NOTES = NOTED.join('\n');
+const MESSAGE = value('message') || NOTED[0];
 
 if (!NO_BUMP && bumpReasons.length) {
   console.log('==> 自动判定版本位');
   console.log(`    判定：${BUMP}（${BUMP === 'minor' ? '新功能 / 移除，向后兼容' : '兼容小修'}）`);
   for (const r of bumpReasons) console.log(`      · ${r}`);
 }
+
+console.log('==> 本次要点');
+for (const n of NOTED) console.log(`    · ${n}`);
 
 const oldVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 let version = NO_BUMP ? oldVersion : bumpVersion(oldVersion, BUMP);
@@ -236,7 +264,7 @@ if (!NO_BUMP && !DRY) {
     fs.writeFileSync(full, txt.replace(/"version": "[^"]+"/, `"version": "${version}"`));
   }
 
-  freezeChangelog(version, NOTES);
+  freezeChangelog(version, NOTED);
 }
 if (!NO_BUMP && DRY) {
   console.log(`==> [dry-run] 将升版本到 ${version}（${BUMP}）`);
@@ -245,7 +273,7 @@ if (!NO_BUMP && DRY) {
 if (!NO_BUMP || dirty) {
   console.log('==> 提交并推送 GitHub');
   if (DRY) {
-    console.log(`    [dry-run] git add -A && git commit -m "release: ${tagName}" && git tag -a ${tagName} && git push origin HEAD --follow-tags`);
+    console.log(`    [dry-run] git add -A && git commit -m "release: ${tagName}" -m "<要点>" && git tag -a ${tagName} && git push origin HEAD --follow-tags`);
   } else {
     // 升版本后版本号 / CHANGELOG 已落盘，必须纳入提交；仅 --no-bump 且工作区干净时才跳过
     if (dirty || !NO_BUMP) {
