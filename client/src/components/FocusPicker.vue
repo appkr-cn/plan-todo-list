@@ -13,6 +13,9 @@ const emit = defineEmits(['update:modelValue', 'pick']);
 const store = useAppStore();
 const keyword = ref('');
 const editing = ref(false);
+const notice = ref('');
+/** 编辑态下选中的「要被换下」的置顶项 */
+const swapSource = ref(null);
 
 watch(
   () => props.modelValue,
@@ -20,9 +23,22 @@ watch(
     if (open) {
       keyword.value = '';
       editing.value = false;
+      notice.value = '';
+      swapSource.value = null;
     }
   }
 );
+
+watch(editing, (on) => {
+  if (!on) {
+    swapSource.value = null;
+    notice.value = '';
+  }
+});
+
+watch(keyword, () => {
+  notice.value = '';
+});
 
 const items = computed(() => store.focus.items);
 const pinLimit = computed(() => store.focus.pinLimit);
@@ -50,26 +66,58 @@ const sections = computed(() => {
 });
 
 const hint = computed(() => {
-  if (editing.value) return `点项目切换置顶 · 最多 ${pinLimit.value} 个`;
+  if (swapSource.value) return `点下面任一项替换「${swapSource.value.label}」`;
+  if (editing.value) {
+    return pinnedList.value.length >= pinLimit.value
+      ? `置顶已满 ${pinLimit.value} 个 · 先点上方一项，再点新的换上`
+      : `点项目切换置顶 · 最多 ${pinLimit.value} 个`;
+  }
   if (keywordHit.value) return `匹配 ${keywordHit.value.length} 项`;
   return `共 ${items.value.length} 项`;
 });
 
-async function togglePin(item) {
-  await store.pinFocus(item.id, !item.pinned);
-}
-
-function onTile(item) {
-  if (editing.value) {
-    togglePin(item);
+async function onTile(item) {
+  if (!editing.value) {
+    emit('pick', item);
+    emit('update:modelValue', false);
     return;
   }
-  emit('pick', item);
-  emit('update:modelValue', false);
+
+  notice.value = '';
+
+  if (item.pinned) {
+    // 再点一次同一项 = 取消选择
+    swapSource.value = swapSource.value?.id === item.id ? null : item;
+    return;
+  }
+
+  try {
+    if (swapSource.value) {
+      const from = swapSource.value;
+      swapSource.value = null;
+      await store.pinFocus(item.id, true, from.id);
+      return;
+    }
+    if (pinnedList.value.length >= pinLimit.value) {
+      notice.value = `置顶已满 ${pinLimit.value} 个，先点上方一个项目选中，再点这里换下`;
+      return;
+    }
+    await store.pinFocus(item.id, true);
+  } catch (e) {
+    notice.value = e?.message || '置顶失败，请重试';
+  }
 }
 
 function close() {
   emit('update:modelValue', false);
+}
+
+async function unpinSource() {
+  const src = swapSource.value;
+  if (!src) return;
+  swapSource.value = null;
+  notice.value = '';
+  await store.pinFocus(src.id, false);
 }
 </script>
 
@@ -93,7 +141,12 @@ function close() {
       </button>
     </div>
 
-    <p class="fz-hint">{{ hint }}</p>
+    <div class="fz-hint-row">
+      <p class="fz-hint">{{ hint }}</p>
+      <button v-if="swapSource" class="fz-hint-act" type="button" @click="unpinSource">取消置顶</button>
+    </div>
+
+    <p v-if="notice" class="fz-notice">{{ notice }}</p>
 
     <section v-for="g in sections" :key="g.key" class="fz-group">
       <h3 class="fz-group-title">{{ g.title }}</h3>
@@ -102,13 +155,21 @@ function close() {
           v-for="item in g.list"
           :key="item.id"
           class="fz-tile"
-          :class="{ 'is-pin': editing && item.pinned }"
+          :class="{
+            'is-pin': editing && item.pinned,
+            'is-source': swapSource && swapSource.id === item.id,
+          }"
           type="button"
           @click="onTile(item)"
         >
           <span class="fz-tile-name">{{ item.label }}</span>
           <span v-if="editing" class="fz-tile-star">
-            <Icon name="star" :size="11" :filled="item.pinned" />
+            <Icon
+              v-if="swapSource && swapSource.id === item.id"
+              name="arrowRight"
+              :size="11"
+            />
+            <Icon v-else name="star" :size="11" :filled="item.pinned" />
           </span>
         </button>
       </div>
@@ -181,11 +242,38 @@ function close() {
   color: var(--on-accent);
 }
 
+.fz-hint-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .fz-hint {
-  margin: 10px 0 0;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   font-size: 11px;
   letter-spacing: 0.02em;
   color: var(--text-3);
+}
+
+.fz-hint-act {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.fz-notice {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--accent-ink);
 }
 
 .fz-group {
@@ -253,6 +341,16 @@ function close() {
   color: var(--accent);
 }
 
+/* 待替换源：加一圈强调描边，右上角换成箭头 */
+.fz-tile.is-source {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.fz-tile.is-source .fz-tile-star {
+  color: var(--accent);
+}
+
 .fz-empty {
   padding: var(--sp-8) 0;
   font-size: 13px;
@@ -272,5 +370,9 @@ function close() {
 /* 纸刊的强调色偏浅，星标压深一档才看得清 */
 :root[data-theme='paper'] .fz-tile.is-pin .fz-tile-star {
   color: var(--accent-ink);
+}
+
+:root[data-theme='paper'] .fz-tile.is-source {
+  box-shadow: inset 0 0 0 2px var(--accent-ink);
 }
 </style>

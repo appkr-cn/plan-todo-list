@@ -133,8 +133,8 @@ app.get('/api/focus/overview', wrap((req, res) => res.json(svc.getFocusOverview(
 app.post(
   '/api/focus/pin',
   wrap((req, res) => {
-    const { itemId, pinned } = req.body || {};
-    res.json(svc.setItemPin(itemId, !!pinned));
+    const { itemId, pinned, replaceItemId } = req.body || {};
+    res.json(svc.setItemPin(itemId, !!pinned, replaceItemId));
   })
 );
 

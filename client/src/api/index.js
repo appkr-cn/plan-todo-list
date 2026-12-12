@@ -47,7 +47,8 @@ export const api = {
 
   getFocusOverview: () => request('/focus/overview'),
   saveFocusSession: (payload) => request('/focus/sessions', { method: 'POST', body: payload }),
-  pinFocusItem: (itemId, pinned) => request('/focus/pin', { method: 'POST', body: { itemId, pinned } }),
+  pinFocusItem: (itemId, pinned, replaceItemId) =>
+    request('/focus/pin', { method: 'POST', body: { itemId, pinned, replaceItemId } }),
 
   restoreSeed: () => request('/admin/seed', { method: 'POST', body: {} }),
   clearAll: () => request('/admin/clear', { method: 'POST', body: {} }),

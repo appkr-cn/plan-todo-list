@@ -561,7 +561,7 @@ export function getFocusOverview(now = new Date()) {
   };
 }
 
-export function setItemPin(id, pinned) {
+export function setItemPin(id, pinned, replaceItemId) {
   const row = db.prepare('SELECT * FROM items WHERE id = ?').get(id);
   if (!row) throw new HttpError(404, '项目不存在');
 
@@ -570,30 +570,30 @@ export function setItemPin(id, pinned) {
     return getFocusOverview();
   }
 
-  if (!row.pinned) {
-    const pinnedCount = db.prepare('SELECT COUNT(*) AS c FROM items WHERE pinned = 1').get().c;
-    if (pinnedCount >= PIN_LIMIT) {
-      // 置顶已满：让最久没专注过的那项让位（完全没用过的最先让位）
-      const victim = db
-        .prepare(
-          `SELECT i.id
-             FROM items i
-             LEFT JOIN focus_sessions f ON f.item_id = i.id
-            WHERE i.pinned = 1
-            GROUP BY i.id
-            ORDER BY COALESCE(MAX(f.started_at), '') ASC, i.pin_sort ASC
-            LIMIT 1`
-        )
-        .get();
-      if (victim) {
-        db.prepare('UPDATE items SET pinned = 0, pin_sort = 0 WHERE id = ?').run(victim.id);
-      }
-    }
+  if (row.pinned) return getFocusOverview();
 
-    const nextSort =
-      (db.prepare('SELECT COALESCE(MAX(pin_sort), 0) AS m FROM items WHERE pinned = 1').get().m || 0) + 1;
-    db.prepare('UPDATE items SET pinned = 1, pin_sort = ?, updated_at = ? WHERE id = ?').run(nextSort, nowISO(), id);
+  // 一对一替换：新项目接过指定置顶项的位置，其余置顶的顺序完全不动
+  if (replaceItemId && replaceItemId !== id) {
+    const from = db.prepare('SELECT * FROM items WHERE id = ? AND pinned = 1').get(replaceItemId);
+    if (from) {
+      const sort =
+        from.pin_sort ||
+        (db.prepare('SELECT COALESCE(MAX(pin_sort), 0) AS m FROM items WHERE pinned = 1').get().m || 0) + 1;
+      db.prepare('UPDATE items SET pinned = 0, pin_sort = 0, updated_at = ? WHERE id = ?').run(nowISO(), from.id);
+      db.prepare('UPDATE items SET pinned = 1, pin_sort = ?, updated_at = ? WHERE id = ?').run(sort, nowISO(), id);
+      return getFocusOverview();
+    }
   }
+
+  const pinnedCount = db.prepare('SELECT COUNT(*) AS c FROM items WHERE pinned = 1').get().c;
+  if (pinnedCount >= PIN_LIMIT) {
+    // 满了且没指定替换谁：拒绝，由前端让用户先点一个要换下的项目
+    throw new HttpError(409, `置顶已满 ${PIN_LIMIT} 个，请先选择要换下的项目`);
+  }
+
+  const nextSort =
+    (db.prepare('SELECT COALESCE(MAX(pin_sort), 0) AS m FROM items WHERE pinned = 1').get().m || 0) + 1;
+  db.prepare('UPDATE items SET pinned = 1, pin_sort = ?, updated_at = ? WHERE id = ?').run(nextSort, nowISO(), id);
 
   return getFocusOverview();
 }

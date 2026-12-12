@@ -190,8 +190,8 @@ export const useAppStore = defineStore('app', {
       this.focus = await api.getFocusOverview();
     },
 
-    async pinFocus(itemId, pinned) {
-      this.focus = await api.pinFocusItem(itemId, pinned);
+    async pinFocus(itemId, pinned, replaceItemId) {
+      this.focus = await api.pinFocusItem(itemId, pinned, replaceItemId);
       this.items = await api.getItems();
     },
 
