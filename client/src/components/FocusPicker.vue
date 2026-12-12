@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useAppStore } from '../stores/app';
 import SheetModal from './SheetModal.vue';
 import Icon from './Icon.vue';
+import { fmtCompact } from '../utils/format';
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -76,8 +77,12 @@ const hint = computed(() => {
   return `共 ${items.value.length} 项`;
 });
 
-async function onTile(item) {
-  if (!editing.value) {
+function statText(item) {
+  if (!item.times) return '未开始';
+  return `${item.times}次·${fmtCompact(item.totalSeconds)}`;
+}
+
+async function onTile(item) {  if (!editing.value) {
     emit('pick', item);
     emit('update:modelValue', false);
     return;
@@ -163,6 +168,7 @@ async function unpinSource() {
           @click="onTile(item)"
         >
           <span class="fz-tile-name">{{ item.label }}</span>
+          <span v-if="!editing" class="fz-tile-stat">{{ statText(item) }}</span>
           <span v-if="editing" class="fz-tile-star">
             <Icon
               v-if="swapSource && swapSource.id === item.id"
@@ -322,6 +328,28 @@ async function unpinSource() {
   line-height: 1.3;
   text-align: center;
   color: var(--text);
+}
+
+/* 有统计小字时名称整体上移，给底部留一行 */
+.fz-tile-name:has(+ .fz-tile-stat) {
+  transform: translateY(-5px);
+}
+
+.fz-tile-stat {
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  left: 4px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: clamp(7px, 1.85vw, 8px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--text-3);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .fz-tile-star {
