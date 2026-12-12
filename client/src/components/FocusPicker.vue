@@ -138,11 +138,15 @@ function close() {
 }
 
 .fz-group {
-  margin: var(--sp-4) 0 0;
+  margin: 30px 0 0;
+}
+
+.fz-group:first-of-type {
+  margin-top: 18px;
 }
 
 .fz-group-title {
-  margin-bottom: 2px;
+  margin-bottom: 8px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
@@ -155,7 +159,7 @@ function close() {
   align-items: center;
   gap: var(--sp-3);
   width: 100%;
-  padding: 13px 2px;
+  padding: 21px 2px;
   border-bottom: 1px solid var(--line);
   text-align: left;
 }

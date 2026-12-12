@@ -108,8 +108,10 @@ function onPick(item) {
       </div>
 
       <button class="fz-start" type="button" @click="picker = true">
-        <Icon name="play" :size="15" filled />
-        开始专注
+        <span class="fz-start-btn">
+          <Icon name="play" :size="22" filled />
+        </span>
+        <span class="fz-start-label">开始专注</span>
       </button>
 
       <p v-if="notice" class="fz-notice">{{ notice }}</p>
@@ -136,13 +138,17 @@ function onPick(item) {
       </div>
 
       <div class="fz-actions">
-        <button class="fz-act fz-ghost" type="button" @click="paused ? store.resumeFocus() : store.pauseFocus()">
-          <Icon :name="paused ? 'play' : 'pause'" :size="15" :filled="paused" />
-          {{ paused ? '继续' : '暂停' }}
+        <button class="fz-round" type="button" @click="paused ? store.resumeFocus() : store.pauseFocus()">
+          <span class="fz-round-btn is-pause">
+            <Icon :name="paused ? 'play' : 'pause'" :size="22" :filled="paused" />
+          </span>
+          <span class="fz-round-label">{{ paused ? '继续' : '暂停' }}</span>
         </button>
-        <button class="fz-act fz-primary" type="button" @click="finish">
-          <Icon name="stop" :size="14" filled />
-          结束
+        <button class="fz-round" type="button" @click="finish">
+          <span class="fz-round-btn is-stop">
+            <Icon name="stop" :size="19" filled />
+          </span>
+          <span class="fz-round-label">结束</span>
         </button>
       </div>
     </template>
@@ -232,21 +238,31 @@ function onPick(item) {
 
 .fz-start {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  height: 50px;
-  border-radius: var(--r-md);
+  gap: 9px;
+  margin: var(--sp-5) auto var(--sp-2);
+}
+
+.fz-start-btn {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 15px;
-  font-weight: 600;
   transition: transform 0.16s var(--ease);
 }
 
-.fz-start:active {
-  transform: scale(0.99);
+.fz-start:active .fz-start-btn {
+  transform: scale(0.95);
+}
+
+.fz-start-label {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
 }
 
 .fz-notice {
@@ -294,36 +310,45 @@ function onPick(item) {
 
 .fz-actions {
   display: flex;
-  gap: 10px;
-  margin-top: var(--sp-4);
+  justify-content: center;
+  gap: 22px;
+  margin-top: var(--sp-5);
 }
 
-.fz-act {
+.fz-round {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 44px;
-  border-radius: var(--r-sm);
-  font-size: 14px;
-  font-weight: 600;
+  gap: 8px;
+}
+
+.fz-round-btn {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
   transition: transform 0.16s var(--ease);
 }
 
-.fz-act:active {
-  transform: scale(0.985);
+.fz-round:active .fz-round-btn {
+  transform: scale(0.95);
 }
 
-.fz-ghost {
-  flex: 1;
+.is-pause {
   background: var(--bg-soft);
   color: var(--text);
 }
 
-.fz-primary {
-  flex: 1.4;
+.is-stop {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+.fz-round-label {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
 }
 
 /* ---------- 纸刊：细线分节、方角 ---------- */
@@ -337,10 +362,13 @@ function onPick(item) {
   letter-spacing: 0.18em;
 }
 
-:root[data-theme='paper'] .fz-pin,
-:root[data-theme='paper'] .fz-start,
-:root[data-theme='paper'] .fz-act {
+:root[data-theme='paper'] .fz-pin {
   border-radius: 2px;
+}
+
+:root[data-theme='paper'] .fz-start-btn,
+:root[data-theme='paper'] .fz-round-btn {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 :root[data-theme='paper'] .fz-clock {
