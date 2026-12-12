@@ -98,21 +98,17 @@ function onPick(item) {
         <span class="fz-today">{{ todayText }}</span>
       </header>
 
-      <div v-if="pinned.length" class="fz-pins">
-        <button v-for="item in pinned" :key="item.id" class="fz-pin" type="button" @click="begin(item)">
-          {{ item.label }}
-        </button>
-        <button class="fz-pin fz-pin-add" type="button" aria-label="选择项目" @click="picker = true">
-          <Icon name="plus" :size="14" />
+      <div class="fz-row">
+        <div v-if="pinned.length" class="fz-pins">
+          <button v-for="item in pinned" :key="item.id" class="fz-pin" type="button" @click="begin(item)">
+            {{ item.label }}
+          </button>
+        </div>
+        <span v-else class="fz-pins-empty">还没有置顶项目</span>
+        <button class="fz-start" type="button" aria-label="选择项目开始专注" @click="picker = true">
+          <Icon name="play" :size="14" filled />
         </button>
       </div>
-
-      <button class="fz-start" type="button" @click="picker = true">
-        <span class="fz-start-btn">
-          <Icon name="play" :size="22" filled />
-        </span>
-        <span class="fz-start-label">开始专注</span>
-      </button>
 
       <p v-if="notice" class="fz-notice">{{ notice }}</p>
 
@@ -197,16 +193,33 @@ function onPick(item) {
   white-space: nowrap;
 }
 
+.fz-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: var(--sp-4) 0;
+}
+
 .fz-pins {
   display: flex;
+  flex: 1;
+  min-width: 0;
   gap: 8px;
-  margin: var(--sp-4) 0;
+  padding-right: 6px;
   overflow-x: auto;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
 }
 
 .fz-pins::-webkit-scrollbar {
   display: none;
+}
+
+.fz-pins-empty {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text-3);
 }
 
 .fz-pin {
@@ -226,43 +239,20 @@ function onPick(item) {
   transform: scale(0.97);
 }
 
-.fz-pin-add {
+.fz-start {
+  flex: none;
   display: grid;
   place-items: center;
   width: 36px;
-  padding: 0;
-  border: 1px dashed var(--line-strong);
-  background: transparent;
-  color: var(--text-3);
-}
-
-.fz-start {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  margin: var(--sp-5) auto var(--sp-2);
-}
-
-.fz-start-btn {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
+  height: 36px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
   transition: transform 0.16s var(--ease);
 }
 
-.fz-start:active .fz-start-btn {
-  transform: scale(0.95);
-}
-
-.fz-start-label {
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  color: var(--text-3);
+.fz-start:active {
+  transform: scale(0.94);
 }
 
 .fz-notice {
@@ -366,7 +356,7 @@ function onPick(item) {
   border-radius: 2px;
 }
 
-:root[data-theme='paper'] .fz-start-btn,
+:root[data-theme='paper'] .fz-start,
 :root[data-theme='paper'] .fz-round-btn {
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
