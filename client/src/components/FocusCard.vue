@@ -125,27 +125,29 @@ function onPick(item) {
         <span class="fz-today">今日第 {{ focus.today.times + 1 }} 段</span>
       </header>
 
-      <div class="fz-clock" :class="{ 'is-paused': paused }">{{ clock }}</div>
+      <div class="fz-live-row">
+        <div class="fz-clock" :class="{ 'is-paused': paused }">{{ clock }}</div>
+
+        <div class="fz-actions">
+          <button class="fz-round" type="button" @click="paused ? store.resumeFocus() : store.pauseFocus()">
+            <span class="fz-round-btn is-pause">
+              <Icon :name="paused ? 'play' : 'pause'" :size="22" :filled="paused" />
+            </span>
+            <span class="fz-round-label">{{ paused ? '继续' : '暂停' }}</span>
+          </button>
+          <button class="fz-round" type="button" @click="finish">
+            <span class="fz-round-btn is-stop">
+              <Icon name="stop" :size="19" filled />
+            </span>
+            <span class="fz-round-label">结束</span>
+          </button>
+        </div>
+      </div>
 
       <div class="fz-live-foot">
         <span v-if="notice">{{ notice }}</span>
         <span v-else-if="paused">已暂停，时间不会继续走</span>
         <span v-else>累计 {{ fmtDuration(itemTotal) }}</span>
-      </div>
-
-      <div class="fz-actions">
-        <button class="fz-round" type="button" @click="paused ? store.resumeFocus() : store.pauseFocus()">
-          <span class="fz-round-btn is-pause">
-            <Icon :name="paused ? 'play' : 'pause'" :size="22" :filled="paused" />
-          </span>
-          <span class="fz-round-label">{{ paused ? '继续' : '暂停' }}</span>
-        </button>
-        <button class="fz-round" type="button" @click="finish">
-          <span class="fz-round-btn is-stop">
-            <Icon name="stop" :size="19" filled />
-          </span>
-          <span class="fz-round-label">结束</span>
-        </button>
       </div>
     </template>
 
@@ -277,10 +279,18 @@ function onPick(item) {
 
 /* ---------- 就地计时态 ---------- */
 
+.fz-live-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+
 .fz-clock {
-  margin: var(--sp-4) 0 var(--sp-1);
+  margin: 0;
   font-family: var(--font-mono);
-  font-size: 56px;
+  font-size: clamp(40px, 11vw, 56px);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.04em;
@@ -300,9 +310,9 @@ function onPick(item) {
 
 .fz-actions {
   display: flex;
-  justify-content: center;
-  gap: 22px;
-  margin-top: var(--sp-5);
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 0;
 }
 
 .fz-round {
