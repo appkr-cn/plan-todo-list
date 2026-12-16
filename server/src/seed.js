@@ -118,21 +118,12 @@ function seedSchedules() {
 
 const SEED_ONCE_KEY = 'seeded_once';
 
-/** 是否已有用户手动填写的数据（非示例来源的项目/日程/专注记录，或改过时段配置） */
+/** 是否已有用户手动填写的数据（非示例来源的项目/日程/专注记录） */
 export function hasUserData() {
   if (db.prepare("SELECT COUNT(*) c FROM items WHERE source != 'seed'").get().c > 0) return true;
   if (db.prepare("SELECT COUNT(*) c FROM schedules WHERE source != 'seed'").get().c > 0) return true;
   if (db.prepare('SELECT COUNT(*) c FROM focus_sessions').get().c > 0) return true;
-
-  const periods = getPeriods();
-  if (periods.length === 0) return false;
-  if (periods.length !== SEED_PERIODS.length) return true;
-  return periods.some((p) => {
-    const s = SEED_PERIODS.find((x) => x.periodKey === p.periodKey);
-    if (!s || s.name !== p.name || s.start !== p.start || s.end !== p.end) return true;
-    const keys = p.items.map((i) => i.key);
-    return keys.length !== s.itemKeys.length || keys.some((k) => !s.itemKeys.includes(k));
-  });
+  return false;
 }
 
 /** 首次启动：库里完全没有时段配置时灌入完整示例；清空全部/导入后不再自动回填 */
@@ -154,6 +145,21 @@ export function loadSeed() {
   if (hasUserData()) throw new HttpError(409, '已有手动数据，不能再载入示例数据');
   clearSeedData();
   insertMissingItems();
+  // 保留用户改过的时段配置，只补回缺失的示例时段
+  const existing = getPeriods();
+  const missing = SEED_PERIODS.filter((s) => !existing.some((p) => p.periodKey === s.periodKey));
+  if (existing.length && missing.length) {
+    savePeriods([
+      ...existing.map((p) => ({
+        periodKey: p.periodKey,
+        name: p.name,
+        start: p.start,
+        end: p.end,
+        itemKeys: p.items.map((i) => i.key).filter((k) => db.prepare('SELECT 1 FROM items WHERE item_key = ?').get(k)),
+      })),
+      ...missing,
+    ]);
+  }
   insertMissingPeriods();
   const created = seedSchedules();
   setMeta(SEED_ONCE_KEY, '1');
