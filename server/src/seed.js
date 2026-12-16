@@ -1,5 +1,5 @@
-import { db, newId, nowISO, fmtDate } from './db.js';
-import { createSchedule, updateSchedule, archiveSchedule, getScheduleByDate, savePeriods, getPeriods } from './services.js';
+import { db, newId, nowISO, fmtDate, getMeta, setMeta } from './db.js';
+import { HttpError, createSchedule, updateSchedule, archiveSchedule, getScheduleByDate, savePeriods, getPeriods } from './services.js';
 
 const SEED_ITEMS = [
   ['morning_exercise', '锻炼'],
@@ -116,25 +116,143 @@ function seedSchedules() {
   return created;
 }
 
-/** 首次启动：库里完全没有时段配置时灌入完整示例 */
+const SEED_ONCE_KEY = 'seeded_once';
+
+/** 是否已有用户手动填写的数据（非示例来源的项目/日程/专注记录，或改过时段配置） */
+export function hasUserData() {
+  if (db.prepare("SELECT COUNT(*) c FROM items WHERE source != 'seed'").get().c > 0) return true;
+  if (db.prepare("SELECT COUNT(*) c FROM schedules WHERE source != 'seed'").get().c > 0) return true;
+  if (db.prepare('SELECT COUNT(*) c FROM focus_sessions').get().c > 0) return true;
+
+  const periods = getPeriods();
+  if (periods.length === 0) return false;
+  if (periods.length !== SEED_PERIODS.length) return true;
+  return periods.some((p) => {
+    const s = SEED_PERIODS.find((x) => x.periodKey === p.periodKey);
+    if (!s || s.name !== p.name || s.start !== p.start || s.end !== p.end) return true;
+    const keys = p.items.map((i) => i.key);
+    return keys.length !== s.itemKeys.length || keys.some((k) => !s.itemKeys.includes(k));
+  });
+}
+
+/** 首次启动：库里完全没有时段配置时灌入完整示例；清空全部/导入后不再自动回填 */
 export function ensureSeed() {
-  if (db.prepare('SELECT COUNT(*) c FROM periods').get().c > 0) return false;
+  if (getMeta(SEED_ONCE_KEY)) return false;
+  if (db.prepare('SELECT COUNT(*) c FROM periods').get().c > 0) {
+    setMeta(SEED_ONCE_KEY, '1');
+    return false;
+  }
   insertMissingItems();
   insertMissingPeriods();
   seedSchedules();
+  setMeta(SEED_ONCE_KEY, '1');
   return true;
 }
 
-/** 手动恢复示例：只补缺失部分，不覆盖用户已有数据 */
-export function restoreSeed() {
+/** 载入示例数据：仅在没有用户手动数据时可用，先清掉旧示例再灌完整示例 */
+export function loadSeed() {
+  if (hasUserData()) throw new HttpError(409, '已有手动数据，不能再载入示例数据');
+  clearSeedData();
   insertMissingItems();
   insertMissingPeriods();
   const created = seedSchedules();
-  return { created };
+  setMeta(SEED_ONCE_KEY, '1');
+  return { ok: true, created };
 }
 
-/** 清空全部日程记录，项目库、时段配置与绑定全部保留 */
+/** 清空示例数据：只删示例来源的日程与项目，用户自己的数据保留 */
+export function clearSeedData() {
+  const tx = db.transaction(() => {
+    const deletedSchedules = db.prepare("DELETE FROM schedules WHERE source = 'seed'").run().changes;
+    const deletedItems = db.prepare("DELETE FROM items WHERE source = 'seed'").run().changes;
+    return { deletedSchedules, deletedItems };
+  });
+  const info = tx();
+  return { ok: true, ...info };
+}
+
+/** 清除全部数据：日程、项目、时段、专注记录与配置全部清空，回到全新空库 */
 export function clearAll() {
-  const info = db.prepare('DELETE FROM schedules').run();
-  return { ok: true, deleted: info.changes };
+  const tx = db.transaction(() => {
+    const deleted = db.prepare('DELETE FROM schedules').run().changes;
+    db.prepare('DELETE FROM focus_sessions').run();
+    db.prepare('DELETE FROM periods').run();
+    db.prepare('DELETE FROM items').run();
+    db.prepare('DELETE FROM meta').run();
+    setMeta(SEED_ONCE_KEY, '1');
+    return deleted;
+  });
+  const deleted = tx();
+  return { ok: true, deleted };
+}
+
+const BACKUP_TABLES = [
+  'meta',
+  'items',
+  'periods',
+  'period_items',
+  'schedules',
+  'schedule_periods',
+  'schedule_items',
+  'focus_sessions',
+];
+const DELETE_ORDER = [
+  'schedule_items',
+  'schedule_periods',
+  'schedules',
+  'period_items',
+  'focus_sessions',
+  'periods',
+  'items',
+  'meta',
+];
+const INSERT_ORDER = BACKUP_TABLES;
+
+export function backupData() {
+  const data = {};
+  for (const t of BACKUP_TABLES) {
+    data[t] = db.prepare(`SELECT * FROM ${t}`).all();
+  }
+  return { app: 'plan-todo-list', format: 1, exportedAt: nowISO(), data };
+}
+
+export function importData(payload) {
+  const src =
+    payload && typeof payload === 'object' && payload.data && typeof payload.data === 'object'
+      ? payload.data
+      : payload;
+  if (!src || typeof src !== 'object' || !Array.isArray(src.items) || !Array.isArray(src.schedules)) {
+    throw new HttpError(400, '备份文件格式不正确，请选择本应用导出的备份文件');
+  }
+
+  const rowsBy = {};
+  for (const t of BACKUP_TABLES) {
+    const rows = src[t];
+    if (rows !== undefined && !Array.isArray(rows)) {
+      throw new HttpError(400, `备份文件格式不正确（${t} 应为列表）`);
+    }
+    rowsBy[t] = Array.isArray(rows) ? rows : [];
+  }
+
+  const tx = db.transaction(() => {
+    for (const t of DELETE_ORDER) db.prepare(`DELETE FROM ${t}`).run();
+    for (const t of INSERT_ORDER) {
+      const rows = rowsBy[t];
+      if (!rows.length) continue;
+      const cols = db
+        .prepare(`PRAGMA table_info(${t})`)
+        .all()
+        .map((c) => c.name);
+      for (const row of rows) {
+        if (!row || typeof row !== 'object') continue;
+        const keys = cols.filter((c) => Object.prototype.hasOwnProperty.call(row, c));
+        if (!keys.length) continue;
+        const sql = `INSERT INTO ${t} (${keys.join(',')}) VALUES (${keys.map(() => '?').join(',')})`;
+        db.prepare(sql).run(...keys.map((k) => row[k]));
+      }
+    }
+  });
+  tx();
+  setMeta(SEED_ONCE_KEY, '1');
+  return { ok: true, counts: Object.fromEntries(BACKUP_TABLES.map((t) => [t, rowsBy[t].length])) };
 }

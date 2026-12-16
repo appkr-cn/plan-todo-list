@@ -50,6 +50,9 @@ export const api = {
   pinFocusItem: (itemId, pinned, replaceItemId) =>
     request('/focus/pin', { method: 'POST', body: { itemId, pinned, replaceItemId } }),
 
-  restoreSeed: () => request('/admin/seed', { method: 'POST', body: {} }),
+  backupData: () => request('/admin/backup'),
+  importData: (payload) => request('/admin/import', { method: 'POST', body: payload }),
+  loadSeed: () => request('/admin/seed', { method: 'POST', body: {} }),
+  clearSeed: () => request('/admin/seed/clear', { method: 'POST', body: {} }),
   clearAll: () => request('/admin/clear', { method: 'POST', body: {} }),
 };

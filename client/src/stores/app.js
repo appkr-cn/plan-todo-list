@@ -37,6 +37,7 @@ export const useAppStore = defineStore('app', {
     todaySchedule: null,
     month: [],
     records: [],
+    hasUserData: false,
     focus: {
       items: [],
       today: { seconds: 0, times: 0 },
@@ -70,6 +71,7 @@ export const useAppStore = defineStore('app', {
       this.items = data.items;
       this.todaySchedule = data.todaySchedule;
       this.month = data.month;
+      this.hasUserData = !!data.hasUserData;
       this.ready = true;
       this.loadFocus().catch(() => {});
     },
@@ -243,16 +245,37 @@ export const useAppStore = defineStore('app', {
 
     async clearAll() {
       await api.clearAll();
-      await this.bootstrap();
-      await this.loadRecords();
-      this.resetFocus();
+      await this.reloadAfterAdmin();
+      return { ok: true };
     },
 
-    async restoreSeed() {
-      const res = await api.restoreSeed();
+    async clearSeed() {
+      const res = await api.clearSeed();
+      await this.reloadAfterAdmin();
+      return res;
+    },
+
+    async loadSeed() {
+      const res = await api.loadSeed();
+      await this.reloadAfterAdmin();
+      return res;
+    },
+
+    async importData(payload) {
+      const res = await api.importData(payload);
+      await this.reloadAfterAdmin();
+      return res;
+    },
+
+    async fetchBackup() {
+      return api.backupData();
+    },
+
+    async reloadAfterAdmin() {
+      this.resetFocus();
       await this.bootstrap();
       await this.loadRecords();
-      return res;
+      this.loadFocus().catch(() => {});
     },
   },
 });

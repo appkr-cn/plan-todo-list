@@ -5,14 +5,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fmtDate, currentGroup } from './db.js';
 import * as svc from './services.js';
-import { ensureSeed, restoreSeed, clearAll } from './seed.js';
+import {
+  ensureSeed,
+  loadSeed,
+  clearSeedData,
+  clearAll,
+  hasUserData,
+  backupData,
+  importData,
+} from './seed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3101;
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '5mb' }));
 
 const wrap = (fn) => (req, res, next) => {
   try {
@@ -35,6 +43,7 @@ app.get(
       items: svc.getItems(),
       todaySchedule: svc.getScheduleByDate(today),
       month: svc.monthStats(today.slice(0, 7)),
+      hasUserData: hasUserData(),
     });
   })
 );
@@ -147,7 +156,10 @@ app.post(
 );
 
 /* --------------------------------- 运维 --------------------------------- */
-app.post('/api/admin/seed', wrap((req, res) => res.json(restoreSeed())));
+app.get('/api/admin/backup', wrap((req, res) => res.json(backupData())));
+app.post('/api/admin/import', wrap((req, res) => res.json(importData(req.body))));
+app.post('/api/admin/seed', wrap((req, res) => res.json(loadSeed())));
+app.post('/api/admin/seed/clear', wrap((req, res) => res.json(clearSeedData())));
 app.post('/api/admin/clear', wrap((req, res) => res.json(clearAll())));
 
 /* ------------------------------ 生产环境静态托管 ------------------------------ */

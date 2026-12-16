@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useAppStore } from '../stores/app';
 import Icon from '../components/Icon.vue';
 import SheetModal from '../components/SheetModal.vue';
@@ -10,25 +10,112 @@ const version = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.
 const confirming = ref('');
 const busy = ref(false);
 const message = ref('');
+const fileInput = ref(null);
+const pendingImport = ref(null);
+
+const MODAL = {
+  import: {
+    title: '导入数据',
+    text: '导入后将用备份文件覆盖当前全部数据（日程、项目、时段与专注记录），且不可恢复。',
+    btn: '确认导入',
+  },
+  seed: {
+    title: '载入示例数据',
+    text: '将载入完整的示例项目、时段配置与近 7 天示例日程。',
+    btn: '确认载入',
+  },
+  clearSeed: {
+    title: '清空示例数据',
+    text: '将删除示例来源的项目与日程，你自己添加的数据不受影响。',
+    btn: '确认清空',
+  },
+  clearAll: {
+    title: '清除全部数据',
+    text: '将删除全部日程、项目、时段配置与专注记录，回到全新空库，不可恢复。',
+    btn: '确认清除',
+  },
+};
+
+const modal = computed(() => MODAL[confirming.value] || MODAL.seed);
 
 function flash(text) {
   message.value = text;
   clearTimeout(flash.timer);
   flash.timer = setTimeout(() => {
     message.value = '';
-  }, 2000);
+  }, 2200);
+}
+
+function pad(n) {
+  return String(n).padStart(2, '0');
+}
+
+async function backup() {
+  if (busy.value) return;
+  busy.value = true;
+  try {
+    const data = await store.fetchBackup();
+    const now = new Date();
+    const name = `plan-todo-backup-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    flash('备份文件已下载');
+  } catch (e) {
+    flash(e.message || '备份失败');
+  } finally {
+    busy.value = false;
+  }
+}
+
+function pickImportFile() {
+  if (busy.value) return;
+  fileInput.value?.click();
+}
+
+async function onFileChange(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const src = parsed && typeof parsed === 'object' && parsed.data ? parsed.data : parsed;
+    if (!src || !Array.isArray(src.items) || !Array.isArray(src.schedules)) {
+      flash('备份文件格式不正确');
+      return;
+    }
+    pendingImport.value = parsed;
+    confirming.value = 'import';
+  } catch {
+    flash('文件不是有效的 JSON 备份');
+  }
 }
 
 async function run(kind) {
   if (busy.value) return;
   busy.value = true;
   try {
-    if (kind === 'clear') {
+    if (kind === 'import') {
+      await store.importData(pendingImport.value);
+      flash('数据已导入');
+      pendingImport.value = null;
+    } else if (kind === 'seed') {
+      await store.loadSeed();
+      flash('示例数据已载入');
+    } else if (kind === 'clearSeed') {
+      const res = await store.clearSeed();
+      const total = (res?.deletedSchedules || 0) + (res?.deletedItems || 0);
+      flash(total > 0 ? '示例数据已清空' : '没有可清空的示例数据');
+    } else if (kind === 'clearAll') {
       await store.clearAll();
-      flash('已清空');
-    } else {
-      const res = await store.restoreSeed();
-      flash(res?.created ? `已补回 ${res.created} 天示例日程` : '示例数据已是最新，无缺失');
+      flash('已清除全部数据');
     }
     confirming.value = '';
   } catch (e) {
@@ -62,10 +149,27 @@ async function run(kind) {
       </RouterLink>
     </nav>
 
-    <div class="group group-actions">
-      <button class="row row-btn" type="button" @click="confirming = 'seed'">恢复示例数据</button>
-      <button class="row row-btn danger" type="button" @click="confirming = 'clear'">清空全部日程</button>
-    </div>
+    <section class="group data-group">
+      <h2 class="group-title">数据管理</h2>
+      <button class="row row-btn" type="button" :disabled="busy" @click="backup">备份数据</button>
+      <button class="row row-btn" type="button" :disabled="busy" @click="pickImportFile">导入数据</button>
+      <button
+        class="row row-btn"
+        type="button"
+        :disabled="busy || store.hasUserData"
+        @click="confirming = 'seed'"
+      >
+        载入示例数据
+      </button>
+      <p v-if="store.hasUserData" class="row-hint">已有手动数据，不能再载入示例数据</p>
+      <button class="row row-btn" type="button" :disabled="busy" @click="confirming = 'clearSeed'">
+        清空示例数据
+      </button>
+      <button class="row row-btn danger" type="button" :disabled="busy" @click="confirming = 'clearAll'">
+        清除全部数据
+      </button>
+      <input ref="fileInput" class="file-input" type="file" accept="application/json,.json" @change="onFileChange" />
+    </section>
 
     <Transition name="fade">
       <p v-if="message" class="settings-toast">{{ message }}</p>
@@ -73,29 +177,23 @@ async function run(kind) {
 
     <SheetModal
       :model-value="!!confirming"
-      :title="confirming === 'clear' ? '清空全部日程' : '恢复示例数据'"
+      :title="modal.title"
       @update:model-value="confirming = ''"
       @request-close="confirming = ''"
     >
-      <p class="confirm-text">
-        {{
-          confirming === 'clear'
-            ? '将删除全部日程记录，项目库与时段配置都会保留。'
-            : '补齐示例项目与近 7 天示例日程，已有数据不会被覆盖。'
-        }}
-      </p>
+      <p class="confirm-text">{{ modal.text }}</p>
 
       <template #footer>
         <div class="confirm-actions">
           <button class="btn btn-ghost" type="button" @click="confirming = ''">取消</button>
           <button
             class="btn"
-            :class="confirming === 'clear' ? 'btn-danger' : 'btn-primary'"
+            :class="confirming === 'seed' ? 'btn-primary' : 'btn-danger'"
             type="button"
             :disabled="busy"
             @click="run(confirming)"
           >
-            确认
+            {{ modal.btn }}
           </button>
         </div>
       </template>
@@ -106,6 +204,19 @@ async function run(kind) {
 <style scoped>
 .group {
   border-top: 1px solid var(--line);
+}
+
+.data-group {
+  margin-top: var(--sp-6);
+}
+
+.group-title {
+  margin: 0;
+  padding: var(--sp-3) 0 var(--sp-1);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
 }
 
 .row {
@@ -125,6 +236,11 @@ async function run(kind) {
 
 .row:active {
   opacity: 0.6;
+}
+
+.row:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .row-icon {
@@ -153,18 +269,31 @@ async function run(kind) {
   color: var(--text-3);
 }
 
-.group-actions {
-  margin-top: var(--sp-8);
-  border-top: 0;
-}
-
 .row-btn {
   justify-content: center;
-  color: var(--text);
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .row-btn.danger {
   color: var(--danger);
+}
+
+.row-hint {
+  margin: 0;
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.file-input {
+  display: none;
 }
 
 .confirm-text {
