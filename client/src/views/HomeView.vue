@@ -700,7 +700,7 @@ const recentTotal = computed(() => {
 }
 
 .insight-title {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--text-2);
@@ -728,7 +728,7 @@ const recentTotal = computed(() => {
 .streak-best {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--text-3);
 }
@@ -766,7 +766,7 @@ const recentTotal = computed(() => {
   justify-content: space-between;
   margin-top: var(--sp-2);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-3);
 }
 

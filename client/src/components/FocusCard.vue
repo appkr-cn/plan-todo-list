@@ -178,7 +178,7 @@ function onPick(item) {
 }
 
 .fz-title {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--text-2);
@@ -187,7 +187,7 @@ function onPick(item) {
 .fz-today {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--text-3);
   white-space: nowrap;
@@ -218,7 +218,7 @@ function onPick(item) {
 
 .fz-pins-empty {
   flex: 1;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-3);
 }
 
@@ -270,7 +270,7 @@ function onPick(item) {
   justify-content: space-between;
   margin-top: var(--sp-3);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--text-3);
 }
