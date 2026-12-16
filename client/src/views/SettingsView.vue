@@ -293,6 +293,10 @@ async function run(kind) {
   color: var(--danger);
 }
 
+.data-group > .row-btn:last-of-type {
+  border-bottom: 0;
+}
+
 .row-hint {
   margin: 0;
   padding: var(--sp-2) 0;
