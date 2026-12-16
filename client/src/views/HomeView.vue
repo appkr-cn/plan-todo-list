@@ -299,18 +299,28 @@ const recentTotal = computed(() => {
 
     <SheetModal v-model="themeOpen" title="色彩模式" @request-close="themeOpen = false">
       <div class="theme-list">
-        <button
+        <div
           v-for="t in themes"
           :key="t.key"
           class="theme-row"
           :class="{ active: store.theme === t.key }"
-          type="button"
-          @click="pickTheme(t.key)"
         >
-          <span class="swatch" :class="`swatch-${t.key}`" />
-          <span class="theme-name">{{ t.label }}</span>
-          <Icon v-if="store.theme === t.key" name="check" :size="16" />
-        </button>
+          <button class="theme-main" type="button" @click="pickTheme(t.key)">
+            <span class="swatch" :class="`swatch-${t.key}`" />
+            <span class="theme-name">{{ t.label }}</span>
+            <span v-if="store.defaultTheme === t.key" class="theme-badge">默认</span>
+            <Icon v-if="store.theme === t.key" name="check" :size="16" />
+          </button>
+          <button
+            class="theme-star"
+            :class="{ on: store.defaultTheme === t.key }"
+            type="button"
+            :title="store.defaultTheme === t.key ? '已是默认主题' : '设为默认'"
+            @click="store.setDefaultTheme(t.key)"
+          >
+            <Icon name="star" :size="16" :filled="store.defaultTheme === t.key" />
+          </button>
+        </div>
       </div>
     </SheetModal>
   </div>
@@ -354,11 +364,50 @@ const recentTotal = computed(() => {
 .theme-row {
   display: flex;
   align-items: center;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.theme-main {
+  display: flex;
+  align-items: center;
   gap: var(--sp-3);
+  flex: 1;
   min-height: 56px;
   padding: 0 var(--sp-1);
   color: var(--text);
-  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.theme-main:active {
+  opacity: 0.6;
+}
+
+.theme-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.theme-star {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text-3);
+  border-radius: 999px;
+  transition: color 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.theme-star.on {
+  color: var(--accent);
+}
+
+.theme-star:active {
+  transform: scale(0.9);
 }
 
 .theme-row:last-child {

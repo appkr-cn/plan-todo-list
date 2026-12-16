@@ -47,9 +47,12 @@ export const useAppStore = defineStore('app', {
     },
     // 计时状态放 store：切到别的页再回来，时长按时间戳续算，不会丢
     focusTimer: { item: null, status: 'idle', base: 0, resumedAt: 0 },
+    defaultTheme: THEMES.includes(localStorage.getItem('ptl.defaultTheme'))
+      ? localStorage.getItem('ptl.defaultTheme')
+      : 'paper',
     theme: THEMES.includes(localStorage.getItem('ptl.theme'))
       ? localStorage.getItem('ptl.theme')
-      : 'bento',
+      : 'paper',
   }),
 
   getters: {
@@ -58,9 +61,16 @@ export const useAppStore = defineStore('app', {
 
   actions: {
     setTheme(theme) {
-      this.theme = THEMES.includes(theme) ? theme : 'bento';
+      this.theme = THEMES.includes(theme) ? theme : this.defaultTheme;
       document.documentElement.dataset.theme = this.theme;
       localStorage.setItem('ptl.theme', this.theme);
+    },
+
+    setDefaultTheme(theme) {
+      if (!THEMES.includes(theme)) return;
+      this.defaultTheme = theme;
+      localStorage.setItem('ptl.defaultTheme', theme);
+      this.setTheme(theme);
     },
 
     async bootstrap() {
