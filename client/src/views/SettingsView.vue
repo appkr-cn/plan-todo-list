@@ -98,6 +98,16 @@ async function onFileChange(e) {
   }
 }
 
+function onLoadSeed() {
+  if (busy.value) return;
+  if (store.hasUserData) return;
+  if (store.hasSeedData) {
+    flash('已有示例数据，无需重复载入');
+    return;
+  }
+  confirming.value = 'seed';
+}
+
 async function run(kind) {
   if (busy.value) return;
   busy.value = true;
@@ -157,7 +167,7 @@ async function run(kind) {
         class="row row-btn"
         type="button"
         :disabled="busy || store.hasUserData"
-        @click="confirming = 'seed'"
+        @click="onLoadSeed"
       >
         载入示例数据
       </button>

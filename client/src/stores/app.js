@@ -38,6 +38,7 @@ export const useAppStore = defineStore('app', {
     month: [],
     records: [],
     hasUserData: false,
+    hasSeedData: false,
     focus: {
       items: [],
       today: { seconds: 0, times: 0 },
@@ -82,6 +83,7 @@ export const useAppStore = defineStore('app', {
       this.todaySchedule = data.todaySchedule;
       this.month = data.month;
       this.hasUserData = !!data.hasUserData;
+      this.hasSeedData = !!data.hasSeedData;
       this.ready = true;
       this.loadFocus().catch(() => {});
     },

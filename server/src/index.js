@@ -11,6 +11,7 @@ import {
   clearSeedData,
   clearAll,
   hasUserData,
+  hasSeedData,
   backupData,
   importData,
 } from './seed.js';
@@ -44,6 +45,7 @@ app.get(
       todaySchedule: svc.getScheduleByDate(today),
       month: svc.monthStats(today.slice(0, 7)),
       hasUserData: hasUserData(),
+      hasSeedData: hasSeedData(),
     });
   })
 );

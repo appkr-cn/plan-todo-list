@@ -140,9 +140,17 @@ export function ensureSeed() {
   return true;
 }
 
-/** 载入示例数据：仅在没有用户手动数据时可用，先清掉旧示例再灌完整示例 */
+/** 当前库里是否已经存在示例数据（示例项目或示例日程） */
+export function hasSeedData() {
+  if (db.prepare("SELECT COUNT(*) c FROM items WHERE source = 'seed'").get().c > 0) return true;
+  if (db.prepare("SELECT COUNT(*) c FROM schedules WHERE source = 'seed'").get().c > 0) return true;
+  return false;
+}
+
+/** 载入示例数据：仅在没有用户手动数据、且尚无示例数据时可用 */
 export function loadSeed() {
   if (hasUserData()) throw new HttpError(409, '已有手动数据，不能再载入示例数据');
+  if (hasSeedData()) throw new HttpError(409, '已有示例数据，无需重复载入');
   clearSeedData();
   insertMissingItems();
   // 保留用户改过的时段配置，只补回缺失的示例时段
